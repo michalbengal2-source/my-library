@@ -47,4 +47,5 @@ android {
 dependencies {
     implementation 'androidx.webkit:webkit:1.12.1'
     implementation 'androidx.core:core:1.13.1'
+    implementation 'com.google.android.play:app-update:2.1.0'   // "update available" through the Play Store app
 }

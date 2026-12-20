@@ -35,6 +35,14 @@ import androidx.webkit.WebSettingsCompat;
 import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewFeature;
 
+import com.google.android.play.core.appupdate.AppUpdateManager;
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory;
+import com.google.android.play.core.appupdate.AppUpdateOptions;
+import com.google.android.play.core.install.InstallStateUpdatedListener;
+import com.google.android.play.core.install.model.AppUpdateType;
+import com.google.android.play.core.install.model.InstallStatus;
+import com.google.android.play.core.install.model.UpdateAvailability;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -308,6 +316,36 @@ public class MainActivity extends Activity {
         });
     }
 
+    /* A new version on Google Play: the Play Store app is asked (this app itself never goes online).
+       Once a launch, the reader gets Google's "Update?" window; when the download is done the page offers a restart. */
+    AppUpdateManager updates;
+    boolean askedUpdate;
+    final InstallStateUpdatedListener updateListener = st -> { if (st.installStatus() == InstallStatus.DOWNLOADED) updateReady(); };
+    void checkUpdate() {
+        try {
+            if (updates == null) { updates = AppUpdateManagerFactory.create(this); updates.registerListener(updateListener); }
+            updates.getAppUpdateInfo().addOnSuccessListener(info -> {
+                if (info.installStatus() == InstallStatus.DOWNLOADED) { updateReady(); return; }
+                if (askedUpdate || info.updateAvailability() != UpdateAvailability.UPDATE_AVAILABLE || !info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)) return;
+                askedUpdate = true;
+                try { updates.startUpdateFlowForResult(info, this, AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build(), 7); } catch (Exception ignored) { }
+            });
+        } catch (Exception ignored) { }   // installed outside Google Play: nothing to do
+    }
+    void updateReady() { runOnUiThread(() -> { if (loaded) web.evaluateJavascript("window.onUpdateReady && onUpdateReady()", null); }); }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        checkUpdate();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (updates != null) updates.unregisterListener(updateListener);
+        super.onDestroy();
+    }
+
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
@@ -386,6 +424,9 @@ public class MainActivity extends Activity {
 
     /** What the page can ask of the app (window.Native) */
     class Bridge {
+        @JavascriptInterface
+        public void completeUpdate() { runOnUiThread(() -> { if (updates != null) updates.completeUpdate(); }); }
+
         @JavascriptInterface
         public void setImmersive(boolean on) { runOnUiThread(() -> setBarsHidden(on)); }
 
