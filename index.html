@@ -229,6 +229,8 @@
   #dlg-err { color:#d33; min-height:1em; margin:0; }
   /* soft dialogs (kudos, "have you read it?"): rounded, with a dim backdrop instead of the red one */
   dialog.soft { border-radius:22px; padding:24px 22px 20px; width:min(88vw, 380px); box-shadow:0 10px 40px #0004; }
+  dialog.soft .dx { position:absolute; top:0; right:8px; width:26px; height:26px; min-width:0; padding:0; border:0; border-radius:50%; background:none; box-shadow:none; color:#888; font:15px/26px sans-serif; }
+  dialog.soft .dx:focus { outline:none; }
   dialog.soft::backdrop { background:#0007; }
   dialog.soft h3 { margin:0 0 14px; font-size:1.35rem; color:var(--red); text-align:center; }
   dialog.soft p { margin:0 0 6px; line-height:1.5; font-size:1.02rem; }
@@ -317,9 +319,17 @@
   #hlbar .rowc .pen { width:auto; height:auto; border:0; border-left:1px solid #eee; border-radius:0; background:none; color:var(--red); font-size:15px; padding:0 2px 0 8px; }
   #hlbar .sd { text-align:center; font-size:6px; letter-spacing:2px; color:#ccc; line-height:9px; }
   #hlbar .sd b { color:var(--red); }
+  dialog.soft .etags { max-height:55vh; overflow:auto; margin-bottom:8px; }
+  dialog.soft .ao3 .chips span { background:#eee; border:1px solid #ccc; border-radius:0; }   /* the fic's own tags: grey, not pink like my tags */
+  dialog.soft .ao3 .chips button { color:#555; }
   dialog.soft .hq { border-left:4px solid; padding:6px 10px; font-style:italic; color:#444; margin:0 0 12px; line-height:1.45; }
+  dialog.soft .hq:has(+ .hn) { margin-bottom:0; }
+  dialog.soft .hn { position:relative; margin:0 0 14px; padding:12px 0 0 30px; white-space:pre-wrap; }   /* my note, threaded to the line it belongs to */
+  dialog.soft .hn::before { content:''; position:absolute; left:0; top:0; width:20px; height:24px; border:solid var(--c); border-width:0 0 4px 4px; border-bottom-left-radius:12px; filter:brightness(.85); }
   dialog.soft .dots5 { display:flex; gap:12px; justify-content:center; margin:4px 0 12px; }
   dialog.soft .dots5 button { flex:none; width:30px; height:30px; min-width:0; padding:0; border-radius:50%; border:1px solid #0002; }
+  dialog.soft .dots5 button.on { box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--red); }
+  dialog.soft textarea + .dots5 { margin-top:12px; }
   dialog.soft .hlist { max-height:52vh; overflow:auto; margin:0 0 10px; }
   dialog.soft .hli { display:block; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid #f1e6e6; border-radius:0; padding:10px 2px; box-shadow:none; height:auto; font:inherit; }
   .hli small { display:block; color:#999; font-size:.8rem; }
@@ -331,7 +341,7 @@
   .mine .mpic img { width:100%; height:100%; object-fit:cover; display:block; }
   .mine::after { content:""; display:block; clear:both; }
   dialog.soft .tawrap { position:relative; }
-  dialog.soft .tawrap .tbox { padding-bottom:30px; }
+  dialog.soft .addpic { display:flex; align-items:center; gap:7px; margin:-2px 0 12px; padding:2px 0; background:none; border:0; box-shadow:none; height:auto; min-width:0; color:var(--red); font-size:.92rem; }
   dialog.soft .clip { position:absolute; right:10px; bottom:22px; background:none; border:0; box-shadow:none; padding:2px; min-width:0; height:auto; font-size:1.2rem; }
   dialog.soft .att { display:flex; gap:12px; align-items:center; margin:-6px 0 14px; }
   dialog.soft .att[hidden] { display:none; }
@@ -387,10 +397,35 @@
   .d3 .hold::after { animation:tipRing3 7s infinite; }
   @keyframes tipDrag { 0%, 8% { opacity:0; transform:none; } 12%, 25% { opacity:1; transform:none; } 60%, 66% { opacity:1; transform:translateY(36px); } 72%, 100% { opacity:0; transform:translateY(36px); } }
   @keyframes tipRing3 { 0%, 12% { opacity:0; transform:scale(.5); } 26% { opacity:1; transform:scale(1.15); } 30%, 100% { opacity:0; } }
+  /* tip: holding a card opens Edit card / Add note */
+  .d6 .mc { top:8px; }
+  .d6 .tg .x { animation:tipGone 6s infinite; }
+  @keyframes tipGone { 0%, 80% { opacity:1; } 86%, 100% { opacity:0; } }
+  .d6 .hold { left:34px; top:30px; animation:tipHold 6s infinite; }
+  .d6 .pop { position:absolute; left:4px; right:4px; top:62px; display:flex; gap:3px; padding:5px 4px; background:#fff; border-radius:5px; box-shadow:0 2px 8px #0004; animation:tipNote 6s infinite; transform-origin:top; }
+  .d6 .pop span { flex:1; font:6px/1.9 sans-serif; text-align:center; border:1px solid var(--red); border-radius:9px; color:var(--red); }
+  .d6 .pop .f { background:var(--red); color:#fff; }
+  /* tip: choosing several fics in Not read yet */
+  .d7 .mc { height:22px; }
+  .d7 .a { top:4px; animation:tipSelA 7s infinite; }
+  .d7 .b { top:32px; animation:tipSelB 7s infinite; }
+  .d7 .c { top:60px; animation:tipFade 7s infinite; }
+  @keyframes tipSelA { 0%, 24% { outline:0; background:#fff; opacity:1; } 28%, 82% { outline:2px solid var(--red); outline-offset:-2px; background:#fbeaea; opacity:1; } 88%, 100% { opacity:0; } }
+  @keyframes tipSelB { 0%, 50% { outline:0; background:#fff; opacity:1; } 54%, 82% { outline:2px solid var(--red); outline-offset:-2px; background:#fbeaea; opacity:1; } 88%, 100% { opacity:0; } }
+  .d7 .hold { left:34px; top:8px; animation:tipHold7 7s infinite; }
+  @keyframes tipHold7 { 0%, 6% { opacity:0; } 10%, 26% { opacity:1; } 30%, 100% { opacity:0; } }
+  .d7 .hold::after { animation:tipRing7 7s infinite; }
+  @keyframes tipRing7 { 0%, 10% { opacity:0; transform:scale(.5); } 25% { opacity:1; transform:scale(1.15); } 28%, 100% { opacity:0; } }
+  .d7 .tap { left:38px; top:38px; bottom:auto; animation:tipTap7 7s ease-out infinite; }
+  @keyframes tipTap7 { 0%, 46% { opacity:0; transform:scale(.6); } 50% { opacity:1; transform:scale(1.2); } 56%, 100% { opacity:0; } }
+  .d7 .sb { position:absolute; left:0; right:0; bottom:4px; display:flex; justify-content:center; align-items:center; padding:3px 4px; background:#fff; border-top:1px solid #ddd; font:bold 6px sans-serif; color:#333; animation:tipBar 7s infinite; }
+  .d7 .sb em { font-style:normal; background:var(--red); color:#fff; padding:2px 4px; border-radius:2px; animation:tipPress 7s infinite; }
+  @keyframes tipBar { 0%, 27% { opacity:0; } 30%, 86% { opacity:1; } 90%, 100% { opacity:0; } }
+  @keyframes tipPress { 0%, 72% { transform:none; } 76% { transform:scale(1.2); } 80%, 100% { transform:none; } }
   /* tip: one picture or GIF on a fic's note */
   .d4 .nbx { position:absolute; left:6px; right:6px; top:10px; border:1.5px dashed var(--red); border-radius:3px; background:#fff; padding:5px 0; height:62px; }
   .d4 .nbx i { margin:4px 6px; height:3px; }
-  .d4 .clip { position:absolute; right:3px; bottom:2px; font:9px sans-serif; }
+  .d4 .clip { position:absolute; right:3px; bottom:1px; color:var(--red); line-height:0; }
   .d4 .pic { position:absolute; left:6px; bottom:6px; width:20px; height:20px; border-radius:2px; background:linear-gradient(135deg,#7aa0c8,#2d4e7a); animation:tipPic 6s infinite; }
   @keyframes tipPic { 0%, 45% { opacity:0; transform:scale(.3); } 52%, 92% { opacity:1; transform:none; } 100% { opacity:0; } }
   .d4 .tap { left:auto; right:2px; top:60px; bottom:auto; animation:tipTap 6s ease-out infinite; }
@@ -555,14 +590,20 @@
   <div class="tip" data-v="1.0.35"><div class="demo d1"><div class="mc"><i class="t"></i><i></i><i class="s"></i><div class="tg"><u></u><u></u><u></u><s>comfy</s><em>+ Add tag</em></div><i></i><i class="s"></i></div><span class="tap"></span></div>
     <div><b>Your own tags</b>Tap <span style="color:var(--red)">+ Add tag</span> at the end of a fic's tags. Pick one of your tags or type a new one.</div></div>
   <div class="tip" data-v="1.0.35"><div class="demo d2"><div class="mc"><i class="t"></i><i></i><i class="s"></i><div class="tg"><u></u><u></u><u></u></div><i></i><div class="nb"><i></i><i class="s"></i></div></div><span class="hold"></span></div>
-    <div><b>Notes</b>Hold your finger on a fic's card (not its title) to write yourself a note. Holding the title still opens it in a new tab.</div></div>
-  <div class="tip" data-v="1.0.36"><div class="demo d4"><div class="nbx"><i class="t"></i><i></i><i class="s"></i><span class="clip">📎</span><span class="pic"></span></div><span class="tap"></span></div>
-    <div><b>A picture or GIF</b>Tap 📎 in a fic's note to add one picture or GIF from your phone. It shows small on the card; tap it to see it big.</div></div>
+    <div><b>Notes</b>Hold your finger on a fic's card (not its title) to edit it or write yourself a note. Holding the title still opens it in a new tab.</div></div>
+  <div class="tip" data-v="1.0.36"><div class="demo d4"><div class="nbx"><i class="t"></i><i></i><i class="s"></i><span class="clip"><svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="4" width="18" height="16"/><circle cx="9" cy="9.5" r="1.8"/><path d="M3 17l5.5-5 4 3.5 3-2.5L21 17"/></svg></span><span class="pic"></span></div><span class="tap"></span></div>
+    <div><b>A picture or GIF</b>Tap "Add picture or GIF" under a fic's note to add one picture or GIF from your phone. It shows small on the card; tap it to see it big.</div></div>
   <div class="tip" data-v="1.0.35"><div class="demo d3"><div class="mc a"><i class="t"></i><i></i><i class="s"></i></div><div class="mc b"><i class="t"></i><i></i><i class="s"></i></div><div class="mc c"><i class="t"></i><i></i><i class="s"></i></div><span class="hold"></span></div>
     <div><b>Change the order of a collection</b>In a collection, hold a fic and drag it up or down.</div></div>
   <div class="tip" data-v="1.0.36"><div class="demo d5"><div class="txl"><i></i><i class="s"></i><i></i><i></i><i class="s"></i><i></i></div><span class="hl"></span>
       <div class="bar5"><span class="sA"><i style="background:#f2d27a"></i><i style="background:#f3b098"></i><i style="background:#bcd8a6"></i><i style="background:#eab8c8"></i><i style="background:#aecfeb"></i></span><span class="sB"><i style="background:#f6b3c8"></i><i style="background:#e3b0e0"></i><i style="background:#cdb6f2"></i><i style="background:#f7c1b5"></i><i style="background:#e8a7b8"></i></span><em>✎</em></div><span class="pn5">✎</span><span class="nt5"><i></i><i style="margin-right:20px"></i></span><span class="hold"></span></div>
     <div><b>Highlight</b>In a fic, select a line with your finger and tap a colour. Swipe the colours to change sets. Tap ✎ to add a note to that line.</div></div>
+  <div class="tip" data-v="1.0.38"><div class="demo d6"><div class="mc"><i class="t"></i><i></i><i class="s"></i><div class="tg"><u></u><u class="x"></u><u></u></div><i></i></div><span class="hold"></span>
+      <div class="pop"><span>Edit card</span><span class="f">✎ Add note</span></div></div>
+    <div><b>Edit a fic's card</b>Hold a fic's card, then choose Edit card or Add note. In Edit card, tap ✕ on any of the fic's own tags to delete it from that fic.</div></div>
+  <div class="tip" data-v="1.0.38"><div class="demo d7"><div class="mc a"><i class="t"></i><i></i></div><div class="mc b"><i class="t"></i><i></i></div><div class="mc c"><i class="t"></i><i></i></div>
+      <span class="hold"></span><span class="tap"></span><div class="sb"><em>Mark as read</em></div></div>
+    <div><b>Mark several as read</b>In Not read yet, hold a fic to start choosing, then tap more fics. Mark them all as read at once.</div></div>
   <div class="tip tpick" data-v="1.0.36"><div style="width:100%"><b>Pick your highlight colours</b><span style="font-size:.85rem;color:#777">You can change this any time in ⚙ Settings.</span>
     <div class="sets" style="margin-top:10px"></div></div></div>
   <p class="dots"></p>
@@ -602,7 +643,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = '1.0.37';   // shown in Settings and on the print screen, to check which version is running
+const APP_VERSION = '1.0.38';   // shown in Settings and on the print screen, to check which version is running
 const $ = (s, r = document) => r.querySelector(s);
 const main = $('#main'), enc = new TextEncoder(), dec = new TextDecoder();
 let noPw = false, key = null, index = [], groups = [], cache = {}, covers = {}, hiddenAt = 0;
@@ -1397,6 +1438,28 @@ const actions = {
     if (added) { await saveIndex(); toast('Tag added'); route(); }
   },
   myNote(id) { return actions.myEdit(id, true); },
+  async editTags(id) {   // Edit card: delete the fic's own tags
+    const m = index.find(x => x.id === id), show = [1, 3, 5, 4, 6];   // warnings, fandoms, relationships, characters, additional tags
+    const gone = new Set();   // 'label|tag'
+    const rows = () => show.map(gi => { const ts = m.tags.filter(([l]) => LABELS[gi].test(l)).flatMap(([l, v]) => v.map(t => l + '|' + t)).filter(k => !gone.has(k));
+      return ts.length ? `<div class="lbl2">${GROUPS[gi][0]}</div><div class="chips">${ts.map(k => `<span>${esc(tagName(k))}<button type="button" data-rm="${esc(k)}" aria-label="Delete">✕</button></span>`).join('')}</div>` : ''; }).join('');
+    const r = await softDialog(`<h3>Edit card</h3><p class="sub">${esc(m.title)}</p><div class="etags ao3">${rows()}</div>
+      <menu><button value="">Cancel</button><button value="save" class="primary">Save</button></menu>`,
+      d => d.querySelector('.etags').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { gone.add(b.dataset.rm); d.querySelector('.etags').innerHTML = rows(); } }));
+    if (r.v !== 'save' || !gone.size) return;
+    const c = await softDialog(`<h3>Delete ${gone.size > 1 ? 'these tags' : 'this tag'}?</h3>
+      <div class="ao3"><div class="chips">${[...gone].map(k => `<span>${esc(tagName(k))}</span>`).join('')}</div></div>
+      <p class="sub">This can't be undone.</p>
+      <menu><button value="">Cancel</button><button value="ok" class="primary">Delete</button></menu>`);
+    if (c.v !== 'ok') return;
+    m.tags = m.tags.map(([l, v]) => [l, v.filter(t => !gone.has(l + '|' + t))]);
+    await saveIndex(); route();
+  },
+  async hold(id) {
+    const m = index.find(x => x.id === id);
+    const r = await softDialog(`<p class="sub" style="margin:4px 26px 14px 0">${esc(m.title)}</p><menu><button value="edit">Edit card</button><button value="note" class="primary">✎ Add note</button></menu>`);
+    if (r.v === 'edit') actions.editTags(id); else if (r.v === 'note') actions.myEdit(id, true);
+  },
   hlList, hlHide() { pref('hlHide', pref('hlHide') === '1' ? '' : '1'); route(); },
   hlDefault(n) { pref('hlSet', n); route(); },
   bkPics(v) { pref('bkNoPics', v); route(); },
@@ -2080,23 +2143,25 @@ async function addHl(c) {
   return h;
 }
 const quote = h => `<div class="hq" style="border-color:${h.c};background:${h.c}55">${esc(h.q)}</div>`;
-async function hlNote(id) {
+async function hlNote(id) {   // edit screen: the note, and the colour of this highlight
   const m = reader?.m, h = hlsOf(m).find(x => x.id === id); if (!h) return;
+  let c = h.c;
   const r = await softDialog(`<h3>Note on this line</h3>${quote(h)}<textarea class="tbox" data-note placeholder="What it made you think or feel">${esc(h.n || '')}</textarea>
-    <menu><button value="">Cancel</button><button value="save" class="primary">Save</button></menu>`, d => setTimeout(() => d.querySelector('[data-note]').focus(), 50));
+    <div class="dots5">${HL_SETS[ficSet(m)].map(x => `<button type="button" data-c="${x}" class="${x === c ? 'on' : ''}" style="background:${x}" aria-label="Colour"></button>`).join('')}</div>
+    <menu><button value="">Cancel</button><button value="save" class="primary">Save</button></menu>`, d => {
+      d.querySelector('.dots5').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return;
+        c = b.dataset.c; d.querySelectorAll('.dots5 button').forEach(x => x.classList.toggle('on', x === b)); });
+      setTimeout(() => d.querySelector('[data-note]').focus(), 50); });
   if (r.v !== 'save') return;
   const n = (r.note || '').trim(); if (n) h.n = n; else delete h.n;
-  await saveIndex(); repaint(h.ch);
+  h.c = c; await saveIndex(); repaint(h.ch);
 }
 async function hlSheet(id) {   // tapping a highlight: its note, another colour, or remove it
   const m = reader?.m, h = hlsOf(m).find(x => x.id === id); if (!h) return;
-  const r = await softDialog(`${quote(h)}${h.n ? `<div class="lbl2">My note</div><p>${esc(h.n)}</p>` : ''}
-    <div class="dots5">${HL_SETS[ficSet(m)].map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-label="Change colour"></button>`).join('')}</div>
-    <menu><button value="del">Remove</button><button value="note" class="primary">${h.n ? 'Edit note' : '✎ Add note'}</button></menu>`,
-    d => d.querySelector('.dots5').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { d.returnValue = 'c' + b.dataset.c; d.close(); } }));
+  const r = await softDialog(`${quote(h)}${h.n ? `<p class="hn" style="--c:${h.c}">“${esc(h.n)}”</p>` : ''}
+    <menu><button value="del">Remove</button><button value="note" class="primary">${h.n ? 'Edit' : '✎ Add note'}</button></menu>`);
   if (r.v === 'note') return hlNote(id);
   if (r.v === 'del') m.hls = hlsOf(m).filter(x => x !== h);
-  else if (r.v.startsWith('c#')) h.c = r.v.slice(1);
   else return;
   await saveIndex(); repaint(h.ch);
 }
@@ -2124,7 +2189,7 @@ async function hlList(id) {   // all of a fic's highlights; tap one to go to it
    The card loads only a tiny copy, and only when it scrolls into view, so long lists stay quick. */
 const GIF_MAX = 1.5e6, thumbs = {};
 const noteBox = (v, ph = '') => `<div class="tawrap"><textarea class="tbox" data-note placeholder="${ph}">${esc(v || '')}</textarea>
-  <button type="button" class="clip" aria-label="Add a picture or GIF">📎</button></div><div class="att" hidden></div><input type="file" accept="image/*" hidden>`;
+  </div><button type="button" class="addpic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16"/><circle cx="9" cy="9.5" r="1.8"/><path d="M3 17l5.5-5 4 3.5 3-2.5L21 17"/></svg>Add picture or GIF</button><div class="att" hidden></div><input type="file" accept="image/*" hidden>`;
 function canvasOf(bmp, w, h, sx = 0, sy = 0, sw = bmp.width, sh = bmp.height) {
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(bmp, sx, sy, sw, sh, 0, 0, w, h); return cv;
 }
@@ -2138,12 +2203,12 @@ async function readPic(file) {
   const thumb = canvasOf(bmp, 120, 120, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side).toDataURL('image/jpeg', 0.8);
   return { full, thumb };
 }
-function picBox(d, m, set) {   // the 📎 in a note window
+function picBox(d, m, set) {   // "Add picture or GIF" in a note window
   const att = d.querySelector('.att'), input = d.querySelector('input[type=file]');
   const show = src => { att.hidden = !src; att.innerHTML = src ? `<span class="pv"><img src="${src}" alt=""><button type="button" aria-label="Remove picture">✕</button></span>
     <small>One picture or GIF per fic.<br>GIFs up to 1.5 MB.</small>` : ''; };
   if (m.pic) get('thm:' + m.id).then(v => v && unseal(key, v)).then(t => t && !att.innerHTML && show(t)).catch(() => {});
-  d.querySelector('.clip').onclick = () => input.click();
+  d.querySelector('.addpic').onclick = () => input.click();
   input.onchange = async () => { const p = input.files[0] && await readPic(input.files[0]); input.value = ''; if (p) { set(p); show(p.thumb); } };
   att.onclick = e => { if (e.target.closest('button')) { set('remove'); show(''); } };
 }
@@ -2160,6 +2225,7 @@ $('#picdlg').addEventListener('click', () => $('#picdlg').close());
 
 /* What changed in each version (⚙ Settings → What's new) */
 const CHANGES = [
+  ['1.0.38', ['Hold a fic\'s card to choose Edit card or Add note', 'Edit card: delete any of a fic\'s own tags from that fic (it stops showing under that tag\'s filter)', 'Not read yet: hold a fic to start choosing several, then mark them all as read at once', 'Highlights: tap one to see its note (in quotes, joined to the line); colours change only in Edit', '✕ to close the small windows without changing anything', 'A clearer "Add picture or GIF" button instead of the paperclip']],
   ['1.0.37', ['Filters narrow each other: after one filter, the others show only what the remaining fics have', 'Your own tags show among the fic\'s tags, and tapping one shows every fic with it (also under My tags in the filters)', '"Highlight" in the phone\'s own menu (next to Copy)', 'The red bar slides away while scrolling any list, and comes back on a short scroll up', 'Fixed: "+ Add tag" sits on the same line as the other tags']],
   ['1.0.36', ['Highlight lines inside a fic, in 5 colour sets, with notes on lines', 'One picture or GIF on a fic\'s note', 'What\'s new, here in Settings']],
   ['1.0.35', ['Your own tags and notes on any fic', 'Drag fics to change the order of a collection', 'Relationship tags in bold', 'The top bar comes back after full screen']],
@@ -2327,8 +2393,12 @@ const mine = m => myTagsOf(m).length || m.note || m.pic || hlsOf(m).length
 // a dialog of its own; resolves with the button pressed ('' if closed)
 function softDialog(html, setup) {
   return new Promise(res => {
-    const d = document.createElement('dialog'); d.className = 'soft'; d.innerHTML = html; document.body.append(d);
-    d.addEventListener('click', e => { const b = e.target.closest('menu button, .del'); if (b) { d.returnValue = b.value; d.close(); } });
+    const d = document.createElement('dialog'); d.className = 'soft';
+    d.innerHTML = '<button type="button" class="dx" value="" aria-label="Close">✕</button>' + html; document.body.append(d);   // ✕ closes without changing anything
+    d.addEventListener('click', e => {
+      const r = d.getBoundingClientRect();   // a tap outside the window closes it too
+      if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) { d.returnValue = ''; return d.close(); }
+      const b = e.target.closest('menu button, .del, .dx'); if (b) { d.returnValue = b.value; d.close(); } });
     d.addEventListener('close', () => { res({ v: d.returnValue || '', note: d.querySelector('[data-note]')?.value, typed: d.querySelector('[data-tags]')?.value.trim() }); d.remove(); });
     setup?.(d); d.showModal();
   });
@@ -2510,12 +2580,15 @@ function drawSel() {
   if (on) $('#selcount').textContent = unreadSel.size + ' chosen';
 }
 main.addEventListener('click', e => {
-  if (location.hash !== '#unread' || e.target.closest('a, button, select, .tag')) return;
+  if (location.hash !== '#unread' || !unreadSel.size || e.target.closest('button, select')) return;   // while choosing, a tap adds or removes a card
   const b = e.target.closest('.blurb[data-id]'); if (!b) return;
+  e.preventDefault(); pickUnread(b);
+});
+function pickUnread(b) {
   const id = b.dataset.id;
   unreadSel.has(id) ? unreadSel.delete(id) : unreadSel.add(id);
   b.classList.toggle('sel', unreadSel.has(id)); drawSel();
-});
+}
 addEventListener('hashchange', () => { if (location.hash !== '#unread') unreadSel.clear(); drawSel(); });
 
 /* A fic in "Not read yet" becomes read by itself once you've read half of it (or reached the end) */
@@ -2533,7 +2606,7 @@ function showUnread() {
   toolbar(() => {
     const list = filtered();
     $('#out').innerHTML = `<h2 class="heading">${list.length} Work${list.length === 1 ? '' : 's'} not read yet</h2>
-      ${list.length > 1 ? '<p class="muted center" style="margin:-6px 0 12px;padding:0;font-size:.85rem">Tap a fic (not its title) to choose it. Choose a few, then mark them all as read at once.</p>' : ''}
+      ${list.length > 1 ? '<p class="muted center" style="margin:-6px 0 12px;padding:0;font-size:.85rem">Hold a fic to start choosing, then tap more. Mark them all as read at once.</p>' : ''}
       <ol class="works">${list.map(m => blurb(m)).join('').replace(/<li class="blurb" data-id="([^"]+)"/g, (t, id) => unreadSel.has(id) ? `<li class="blurb sel" data-id="${id}"` : t)}</ol>` +
       (list.length ? '' : '<p class="center muted">Nothing here. Fics you mark as "Not yet" when you add them show up here.</p>');
   });
@@ -2673,7 +2746,8 @@ main.addEventListener('pointerdown', e => {
   h.t = setTimeout(() => {
     if (held !== h) return;
     h.armed = true; navigator.vibrate?.(20); swallowClick = true;
-    if (!inGroup) { held = null; actions.myEdit(card.dataset.id, true); }   // not in a collection: the note opens right away
+    if (location.hash === '#unread' && !unreadOff()) { held = null; pickUnread(card); return; }   // Not read yet: hold a card to start choosing several
+    if (!inGroup) { held = null; actions.hold(card.dataset.id); }   // not in a collection: the note opens right away
   }, 450);
 });
 function heldMove(x, y) {
@@ -2690,7 +2764,7 @@ function heldMove(x, y) {
 function heldUp() {
   const h = held; held = null; if (!h) return;
   clearTimeout(h.t);
-  if (h.armed && h.inGroup) actions.myEdit(h.card.dataset.id, true);   // held and let go without moving: the note
+  if (h.armed && h.inGroup) actions.hold(h.card.dataset.id);   // held and let go without moving: the note
 }
 main.addEventListener('click', e => { if (swallowClick) { swallowClick = false; if (e.target.closest('.blurb')) { e.preventDefault(); e.stopPropagation(); } } }, true);
 document.addEventListener('pointerdown', () => { swallowClick = false; }, true);
