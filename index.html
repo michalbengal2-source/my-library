@@ -146,6 +146,18 @@
   /* AO3 chapter page */
   ul.actions { list-style:none; padding:0; margin:6px 0 10px; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
   ul.actions select { max-width:46vw; }
+  /* chapter buttons at the end: one row, framed so they stand out */
+  ul.actions.chnav { flex-wrap:nowrap; gap:6px; max-width:560px; margin:1.2em auto 1.5em; padding:10px 8px; box-sizing:border-box;
+    border:2px solid var(--red); border-radius:8px; background:#fbf3f3; box-shadow:0 1px 4px #0002; }
+  ul.actions.chnav li { flex:0 1 auto; min-width:0; }
+  ul.actions.chnav .btn, ul.actions.chnav button { font-size:.85rem; padding:0 .55em; white-space:nowrap; }
+  /* choosing several fics in "Not read yet" */
+  .blurb.sel { outline:3px solid var(--red); outline-offset:-3px; background:#fbeaea; }
+  #selbar { position:fixed; left:0; right:0; bottom:0; z-index:31; display:flex; align-items:center; gap:8px; justify-content:center;
+    padding:10px 12px; background:#fff; border-top:2px solid var(--red); box-shadow:0 -2px 8px #0003; font-size:.95rem; }
+  #selbar[hidden] { display:none; }
+  #selbar b { margin-inline-end:auto; }
+  body.selecting main { padding-bottom:70px; }
   /* fic tools: a tidy grid, every control the same size */
   .wtools { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; max-width:560px; margin:8px auto 12px; }
   .wtools .span2 { grid-column:span 2; }
@@ -339,6 +351,7 @@
 <div id="toast" hidden></div>
 <div id="pos"></div>
 <nav id="tabbar" hidden></nav>
+<div id="selbar" hidden><b id="selcount"></b><button data-do="selRead" class="primary">Mark as read</button><button data-do="selClear">Cancel</button></div>
 <dialog id="kdlg" class="soft"><form method="dialog">
   <h3>Enter kudos</h3>
   <input id="kdlg-n" class="numbox" inputmode="numeric" autocomplete="off" placeholder="Tap to type the number">
@@ -414,7 +427,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = '1.0.32';   // shown in Settings and on the print screen, to check which version is running
+const APP_VERSION = '1.0.33';   // shown in Settings and on the print screen, to check which version is running
 const $ = (s, r = document) => r.querySelector(s);
 const main = $('#main'), enc = new TextEncoder(), dec = new TextDecoder();
 let noPw = false, key = null, index = [], groups = [], cache = {}, covers = {}, hiddenAt = 0;
@@ -1199,6 +1212,12 @@ const actions = {
   },
   lock: start,
   top: () => scrollTo(0, 0),
+  async selRead() {
+    const ms = index.filter(m => unreadSel.has(m.id));
+    ms.forEach(m => m.unread = false); unreadSel.clear(); drawSel();
+    await saveIndex(); toast(ms.length === 1 ? 'Marked as read' : ms.length + ' fics marked as read'); route();
+  },
+  selClear() { unreadSel.clear(); drawSel(); main.querySelectorAll('.blurb.sel').forEach(b => b.classList.remove('sel')); },
   // In-app full screen: hides only the app's own bar, so Chrome shows no "exit full screen" notice
   readMode: () => chooseMode(),
   defMode(v) { pref('readMode', v); route(); },
@@ -1640,7 +1659,7 @@ addEventListener('scroll', () => {
   if (Math.abs(scrollY - lastY) < 8) return;
   document.body.classList.toggle('hide-bar', reading() && scrollY > 60 && scrollY > lastY);
   lastY = scrollY;
-  if (reading()) followChapters();
+  if (reading()) { followChapters(); autoRead(); }
   savePlace();
 }, { passive: true });
 addEventListener('resize', updatePos);
@@ -1845,7 +1864,7 @@ function blurb(m, extra = '') {
   const tag = (gi, t) => `<span class="tag" data-k="${esc(gi + '|' + t)}">${esc(t)}</span>`;
   const group = (gi, cls) => GROUPS[gi][1](m).map(t => `<li class="${cls}">${tag(gi, t)}</li>`).join('');
   const lang = tagsOf(m, /^language/i).join(', ');
-  return `<li class="blurb">
+  return `<li class="blurb" data-id="${m.id}">
     <div class="hd">${m.kind === 'book' ? '' : required(m)}
       <div class="ttl"><h4><a href="#w/${m.id}/${m.last ?? 0}">${esc(m.title)}</a> by ${authorsOf(m).map(authorLink).join(', ')}</h4>
         <h5>${GROUPS[3][1](m).map(t => tag(3, t)).join(', ')}</h5></div>
@@ -1988,12 +2007,39 @@ function showList() {
   });
 }
 
+/* "Not read yet": tap a fic's card (not its title or a tag) to choose it, then mark all the chosen ones as read at once */
+const unreadSel = new Set();
+function drawSel() {
+  const on = location.hash === '#unread' && unreadSel.size > 0;
+  $('#selbar').hidden = !on; document.body.classList.toggle('selecting', on);
+  if (on) $('#selcount').textContent = unreadSel.size + ' chosen';
+}
+main.addEventListener('click', e => {
+  if (location.hash !== '#unread' || e.target.closest('a, button, select, .tag')) return;
+  const b = e.target.closest('.blurb[data-id]'); if (!b) return;
+  const id = b.dataset.id;
+  unreadSel.has(id) ? unreadSel.delete(id) : unreadSel.add(id);
+  b.classList.toggle('sel', unreadSel.has(id)); drawSel();
+});
+addEventListener('hashchange', () => { if (location.hash !== '#unread') unreadSel.clear(); drawSel(); });
+
+/* A fic in "Not read yet" becomes read by itself once you've read half of it (or reached the end) */
+function autoRead() {
+  if (!reader || hold || unreadOff() || !reader.m.unread) return;
+  const sec = currentChapter(); if (!sec) return;
+  const n = reader.w.chapters.length, j = +sec.dataset.ch;
+  const y = Math.min(1, Math.max(0, (scrollY + innerHeight - sec.offsetTop) / sec.offsetHeight));   // how far down the chapter the bottom of the screen is
+  if ((j + y) / n < 0.5) return;
+  reader.m.unread = false; saveIndex(); toast('Marked as read');
+}
+
 function showUnread() {
   document.title = 'Not read yet';
   toolbar(() => {
     const list = filtered();
     $('#out').innerHTML = `<h2 class="heading">${list.length} Work${list.length === 1 ? '' : 's'} not read yet</h2>
-      <ol class="works">${list.map(m => blurb(m)).join('')}</ol>` +
+      ${list.length > 1 ? '<p class="muted center" style="margin:-6px 0 12px;padding:0;font-size:.85rem">Tap a fic (not its title) to choose it. Choose a few, then mark them all as read at once.</p>' : ''}
+      <ol class="works">${list.map(m => blurb(m)).join('').replace(/<li class="blurb" data-id="([^"]+)"/g, (t, id) => unreadSel.has(id) ? `<li class="blurb sel" data-id="${id}"` : t)}</ol>` +
       (list.length ? '' : '<p class="center muted">Nothing here. Fics you mark as "Not yet" when you add them show up here.</p>');
   });
 }
@@ -2087,9 +2133,9 @@ async function showWork(id, ch) {
         ${i === 0 ? module((m.summary ? `<p>Summary</p><blockquote>${m.summary}</blockquote>` : '') + (w.notes ? `<p>Notes</p><blockquote>${w.notes}</blockquote>` : '')) : ''}
       </div>
       <div id="chapters">${chapterHTML(c, i, n)}</div>
-      <div id="workend">${i === n - 1 ? module(w.after) + upNext(m) : byChapter(m) ? `<ul class="actions">${i > 0 ? btn(i - 1, '← Previous chapter') : ''}${btn(i + 1, 'Next chapter →')}</ul>` : ''}</div>
+      <div id="workend">${i === n - 1 ? module(w.after) + upNext(m) : ''}</div>
     </div>
-    <ul class="actions"><li><button data-do="top">↑ Top</button></li></ul>`;
+    <ul class="actions chnav">${byChapter(m) && i > 0 ? btn(i - 1, '← Previous chapter') : ''}<li><button data-do="top">↑ Top</button></li>${byChapter(m) && i < n - 1 ? btn(i + 1, 'Next chapter →') : ''}</ul>`;
   if (n > 1 && !pref('modeChosen')) chooseMode();   // the first fic with chapters: show the two ways of reading
 }
 
