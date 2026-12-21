@@ -13,6 +13,11 @@ import android.content.SharedPreferences;
 import android.provider.DocumentsContract;
 import android.provider.OpenableColumns;
 import android.util.Base64;
+import android.graphics.Rect;
+import android.view.ActionMode;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -88,7 +93,10 @@ public class MainActivity extends Activity {
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#990000"));
-        web = new WebView(this);
+        web = new WebView(this) {   // selecting words: "Highlight" is added to the phone's own menu (Copy, Select all...)
+            @Override public ActionMode startActionMode(ActionMode.Callback cb, int type) { return super.startActionMode(withHighlight(cb), type); }
+            @Override public ActionMode startActionMode(ActionMode.Callback cb) { return super.startActionMode(withHighlight(cb)); }
+        };
         root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
 
@@ -333,6 +341,34 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) { }   // installed outside Google Play: nothing to do
     }
     void updateReady() { runOnUiThread(() -> { if (loaded) web.evaluateJavascript("window.onUpdateReady && onUpdateReady()", null); }); }
+
+
+    static final int HIGHLIGHT = 0x48494c;
+
+    /** The web view's own selection menu, plus "Highlight". It is added each time the menu is (re)built,
+     *  since the web view rebuilds it whenever the selection changes; the page is told about the selection too. */
+    ActionMode.Callback withHighlight(ActionMode.Callback cb) {
+        return new ActionMode.Callback2() {
+            @Override public boolean onCreateActionMode(ActionMode m, Menu menu) { return cb.onCreateActionMode(m, menu); }
+            @Override public boolean onPrepareActionMode(ActionMode m, Menu menu) {
+                boolean changed = cb.onPrepareActionMode(m, menu);
+                if (!loaded) return changed;
+                if (menu.findItem(HIGHLIGHT) == null) menu.add(Menu.NONE, HIGHLIGHT, 0, "Highlight");
+                web.evaluateJavascript("typeof soonSel === 'function' && soonSel()", null);
+                return true;
+            }
+            @Override public boolean onActionItemClicked(ActionMode m, MenuItem item) {
+                if (item.getItemId() != HIGHLIGHT) return cb.onActionItemClicked(m, item);
+                web.evaluateJavascript("typeof hlNative === 'function' && hlNative()", r -> m.finish());
+                return true;
+            }
+            @Override public void onDestroyActionMode(ActionMode m) { cb.onDestroyActionMode(m); }
+            @Override public void onGetContentRect(ActionMode m, View v, Rect out) {   // where the floating menu goes: as the web view says
+                if (cb instanceof ActionMode.Callback2) ((ActionMode.Callback2) cb).onGetContentRect(m, v, out);
+                else super.onGetContentRect(m, v, out);
+            }
+        };
+    }
 
     @Override
     protected void onResume() {

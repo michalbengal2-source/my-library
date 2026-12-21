@@ -78,9 +78,12 @@
   ul.tags li:not(:last-child)::after { content:", "; }
   ul.tags .warnings .tag { font-weight:bold; border:0; }
   .tag.rel { font-weight:bold; }   /* relationships (A/B, A/B/C) */
+  .tag.my { background:#fbeaea; border-bottom-color:var(--red); padding:0 2px; }   /* my own tags, among the fic's tags */
+  .mine .mt .tag { border-bottom:0; }
   /* my own tags and notes on a fic's card */
   .myadd { background:none; border:0; box-shadow:none; padding:0; margin:0; min-width:0; height:auto; font:inherit; color:var(--red); border-bottom:1px dotted var(--red); border-radius:0; cursor:pointer; }
   ul.tags li:has(+ li.atl)::after { content:" "; }
+  ul.tags .atl .myadd { white-space:nowrap; }   /* "+ Add tag" never splits over two lines */
   .blurb > .myadd { display:inline-block; margin-top:10px; }
   .mine { border:2px dashed var(--red); border-radius:6px; padding:10px 12px; margin:12px 0 2px; }
   .mine h4 { margin:0 0 6px; font-size:.85rem; color:var(--red); }
@@ -308,7 +311,7 @@
   mark.hlm.noted.end::after { content:"✎"; color:var(--red); font-size:.7em; vertical-align:super; margin-left:1px; }
   body.hlhide mark.hlm { background:none !important; border-bottom:0; }
   body.hlhide mark.hlm::after { display:none; }
-  #hlbar { position:fixed; z-index:40; background:#fff; border-radius:14px; box-shadow:0 3px 12px #0005; padding:5px 8px 1px; touch-action:none; user-select:none; -webkit-user-select:none; }
+  #hlbar { position:fixed; z-index:60; background:#fff; border-radius:14px; box-shadow:0 3px 12px #0005; padding:5px 8px 1px; touch-action:none; user-select:none; -webkit-user-select:none; }
   #hlbar .rowc { display:flex; gap:7px; align-items:center; }
   #hlbar .rowc button { width:22px; height:22px; border-radius:50%; border:1px solid #0002; padding:0; min-width:0; box-shadow:none; }
   #hlbar .rowc .pen { width:auto; height:auto; border:0; border-left:1px solid #eee; border-radius:0; background:none; color:var(--red); font-size:15px; padding:0 2px 0 8px; }
@@ -599,7 +602,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = '1.0.36';   // shown in Settings and on the print screen, to check which version is running
+const APP_VERSION = '1.0.37';   // shown in Settings and on the print screen, to check which version is running
 const $ = (s, r = document) => r.querySelector(s);
 const main = $('#main'), enc = new TextEncoder(), dec = new TextDecoder();
 let noPw = false, key = null, index = [], groups = [], cache = {}, covers = {}, hiddenAt = 0;
@@ -1887,7 +1890,7 @@ let lastY = 0, barBack = 0;   // barBack: when full screen was left (the phone's
 addEventListener('scroll', () => {
   updatePos();
   if (Math.abs(scrollY - lastY) < 8) return;
-  if (Date.now() - barBack > 1000) document.body.classList.toggle('hide-bar', reading() && scrollY > 60 && scrollY > lastY);
+  if (Date.now() - barBack > 1000) document.body.classList.toggle('hide-bar', scrollY > 60 && scrollY > lastY);   // fics and every list alike
   lastY = scrollY;
   if (reading()) { followChapters(); autoRead(); }
   savePlace();
@@ -2030,21 +2033,32 @@ function drawBar() {
   hlbar.innerHTML = `<div class="rowc">${HL_SETS[n].map(c => `<button data-c="${c}" style="background:${c}" aria-label="Highlight"></button>`).join('')}
     <button class="pen" data-c="pen" aria-label="Highlight and add a note">✎</button></div><div class="sd">${HL_NAMES.map(x => x === n ? '<b>●</b>' : '●').join('')}</div>`;
 }
-document.addEventListener('selectionchange', () => { clearTimeout(hlbar.t); hlbar.t = setTimeout(() => {
+function checkSel() {   // shows the bar for a new selection, hides it when the selection is gone
   if (barDown) return;
-  const i = selInfo(); if (!i) { hlbar.hidden = true; return; }
+  let i; try { i = selInfo(); } catch { i = null; }
+  if (!i) { hlbar.hidden = true; return; }   // hlSel stays: tapping the bar may clear the phone's selection first
+  if (!hlbar.hidden && hlSel && hlSel.ch === i.ch && hlSel.s === i.s && hlSel.e === i.e) return;   // same selection: leave the bar alone
   hlSel = i; drawBar(); hlbar.hidden = false; placeBar();
-}, 200); });
+}
+const soonSel = () => { clearTimeout(hlbar.t); hlbar.t = setTimeout(checkSel, 200); };
+// phones differ in which of these they send while a line is selected, so all of them are listened to, and the
+// selection is also looked at twice a second while reading
+document.addEventListener('selectionchange', soonSel);
+['touchend', 'pointerup', 'contextmenu'].forEach(t => document.addEventListener(t, soonSel, true));
+setInterval(() => { if (reading() && !document.hidden && (!hlbar.hidden || !getSelection().isCollapsed)) checkSel(); }, 500);
+
 function placeBar() {   // under the selection (the phone's own Copy menu sits above it), always on screen
   const sel = getSelection(); if (hlbar.hidden || !sel.rangeCount) return;
-  const r = sel.getRangeAt(0).getBoundingClientRect(), h = hlbar.offsetHeight, w = hlbar.offsetWidth;
+  const g = sel.getRangeAt(0), rs = [...g.getClientRects()].filter(x => x.width || x.height);
+  const r = rs.length ? { top: rs[0].top, bottom: rs.at(-1).bottom, left: rs[0].left, width: rs.at(-1).right - rs[0].left }
+    : (g.startContainer.nodeType === 1 ? g.startContainer : g.startContainer.parentElement).getBoundingClientRect(), h = hlbar.offsetHeight, w = hlbar.offsetWidth;
   let top = r.bottom + 14; if (top + h > innerHeight - 10) top = r.top - h - 14;
   hlbar.style.top = Math.min(innerHeight - h - 10, Math.max(10, top)) + 'px';
   hlbar.style.left = Math.min(innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)) + 'px';
 }
 addEventListener('scroll', placeBar, { passive: true });
 hlbar.addEventListener('touchstart', e => e.preventDefault(), { passive: false });   // keeps the selection while the bar is tapped
-hlbar.addEventListener('pointerdown', e => { e.preventDefault(); barDown = [e.clientX, e.target.closest('[data-c]')?.dataset.c]; hlbar.setPointerCapture?.(e.pointerId); });
+hlbar.addEventListener('pointerdown', e => { e.preventDefault(); barDown = [e.clientX, e.target.closest('[data-c]')?.dataset.c]; try { hlbar.setPointerCapture(e.pointerId); } catch {} });
 hlbar.addEventListener('pointerup', e => {
   if (!barDown) return; const [x0, c] = barDown, dx = e.clientX - x0; barDown = null;
   if (Math.abs(dx) > 30) {   // swiped: the next or previous colour set, kept for this fic
@@ -2052,6 +2066,10 @@ hlbar.addEventListener('pointerup', e => {
     m.hlSet = HL_NAMES[(k + (dx < 0 ? 1 : -1) + HL_NAMES.length) % HL_NAMES.length]; saveIndex(); drawBar();
   } else if (c) addHl(c);
 });
+async function hlNative() {   // the phone's "Highlight" next to Copy: highlights, then offers colours and a note
+  const i = selInfo(); if (!i) return toast('Select words inside the fic itself to highlight them');
+  hlSel = i; const h = await addHl(HL_SETS[ficSet(reader.m)][0]); if (h) hlSheet(h.id);
+}
 async function addHl(c) {
   const i = hlSel, m = reader?.m; if (!i || !m) return;
   hlbar.hidden = true; hlSel = null; getSelection().removeAllRanges();
@@ -2059,6 +2077,7 @@ async function addHl(c) {
   m.hls = [...hlsOf(m).filter(x => x.ch !== h.ch || x.e <= h.s || x.s >= h.e), h];   // a new highlight replaces the ones it covers
   await saveIndex(); repaint(h.ch);
   if (c === 'pen') hlNote(h.id);
+  return h;
 }
 const quote = h => `<div class="hq" style="border-color:${h.c};background:${h.c}55">${esc(h.q)}</div>`;
 async function hlNote(id) {
@@ -2141,6 +2160,7 @@ $('#picdlg').addEventListener('click', () => $('#picdlg').close());
 
 /* What changed in each version (⚙ Settings → What's new) */
 const CHANGES = [
+  ['1.0.37', ['Filters narrow each other: after one filter, the others show only what the remaining fics have', 'Your own tags show among the fic\'s tags, and tapping one shows every fic with it (also under My tags in the filters)', '"Highlight" in the phone\'s own menu (next to Copy)', 'The red bar slides away while scrolling any list, and comes back on a short scroll up', 'Fixed: "+ Add tag" sits on the same line as the other tags']],
   ['1.0.36', ['Highlight lines inside a fic, in 5 colour sets, with notes on lines', 'One picture or GIF on a fic\'s note', 'What\'s new, here in Settings']],
   ['1.0.35', ['Your own tags and notes on any fic', 'Drag fics to change the order of a collection', 'Relationship tags in bold', 'The top bar comes back after full screen']],
   ['1.0.33', ['Chapter buttons in one row', 'Choose several fics in Unread and mark them read at once', 'A fic marks itself read once you\'re halfway']],
@@ -2300,7 +2320,7 @@ const myTagsOf = m => m.myTags || [];
 const allMyTags = () => [...new Set(index.flatMap(myTagsOf))].sort((a, b) => a.localeCompare(b));
 const mine = m => myTagsOf(m).length || m.note || m.pic || hlsOf(m).length
   ? `<div class="mine"><button class="myadd" data-do="myEdit" data-arg="${m.id}">edit</button>
-      ${myTagsOf(m).length ? `<h4>My tags</h4><div class="mt">${myTagsOf(m).map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+      ${myTagsOf(m).length ? `<h4>My tags</h4><div class="mt">${myTagsOf(m).map(t => `<span class="tag" data-k="${esc(MY + '|' + t)}">${esc(t)}</span>`).join('')}</div>` : ''}
       ${m.note || m.pic ? `<h4>My notes</h4>${m.pic ? `<button class="mpic" data-do="pic" data-arg="${m.id}" aria-label="Picture"><img data-thm="${m.id}" alt=""></button>` : ''}<p>${esc(m.note || '')}</p>` : ''}
       ${hlsOf(m).length ? `<button class="myadd hlc" data-do="hlList" data-arg="${m.id}">${hlsOf(m).length} highlight${hlsOf(m).length > 1 ? 's' : ''}</button>` : ''}</div>`
   : `<button class="myadd" data-do="myNote" data-arg="${m.id}">+ Add note</button>`;
@@ -2332,7 +2352,7 @@ const addMyTag = (m, t) => { t = allMyTags().find(x => x.toLowerCase() === t.toL
   if (!myTagsOf(m).some(x => x.toLowerCase() === t.toLowerCase())) m.myTags = [...myTagsOf(m), t]; };
 
 function blurb(m, extra = '') {
-  const tag = (gi, t) => `<span class="tag${gi === 5 && t.includes('/') ? ' rel' : ''}" data-k="${esc(gi + '|' + t)}">${esc(t)}</span>`;
+  const tag = (gi, t) => `<span class="tag${gi === 5 && t.includes('/') ? ' rel' : gi === MY ? ' my' : ''}" data-k="${esc(gi + '|' + t)}">${esc(t)}</span>`;
   const group = (gi, cls) => GROUPS[gi][1](m).map(t => `<li class="${cls}">${tag(gi, t)}</li>`).join('');
   const lang = tagsOf(m, /^language/i).join(', ');
   return `<li class="blurb" data-id="${m.id}">
@@ -2340,7 +2360,7 @@ function blurb(m, extra = '') {
       <div class="ttl"><h4><a href="#w/${m.id}/${m.last ?? 0}">${esc(m.title)}</a> by ${authorsOf(m).map(authorLink).join(', ')}</h4>
         <h5>${GROUPS[3][1](m).map(t => tag(3, t)).join(', ')}</h5></div>
       <p class="date">${fmtDate(m.date)}</p></div>
-    <ul class="tags">${group(1, 'warnings')}${group(5, '')}${group(4, '')}${group(6, '')}<li class="atl"><button class="myadd" data-do="myTag" data-arg="${m.id}">+ Add tag</button></li></ul>
+    <ul class="tags">${group(1, 'warnings')}${group(5, '')}${group(4, '')}${group(6, '')}${group(MY, '')}<li class="atl"><span class="myadd" role="button" tabindex="0" data-do="myTag" data-arg="${m.id}">+ Add tag</span></li></ul>
     ${m.summary ? `<blockquote class="summary">${m.summary}</blockquote>` : ''}
     ${seriesOf(m).map(s => `<p class="series">Part <b>${s.part}</b> of <a href="#s/${encodeURIComponent(s.name)}"><b>${esc(s.name)}</b></a></p>`).join('')}
     ${groups.filter(g => g.ids.includes(m.id)).map(g => `<p class="series">Part <b>${g.ids.indexOf(m.id) + 1}</b> of <a href="#g/${g.id}"><b>${esc(g.name)}</b></a></p>`).join('')}
@@ -2369,7 +2389,8 @@ const SORTS = {
 const authorsOf = m => m.author.split(/,\s+|\s+and\s+/).filter(Boolean);
 const LABELS = [/^rating/i, /^archive warning/i, /^categor/i, /^fandom/i, /^character/i, /^relationship/i, /^additional/i];
 const GROUPS = ['Ratings', 'Warnings', 'Categories', 'Fandoms', 'Characters', 'Relationships', 'Additional Tags']
-  .map((g, i) => [g, m => tagsOf(m, LABELS[i])]).concat([['Authors', authorsOf], ['Collections', m => groups.filter(g => g.ids.includes(m.id)).map(g => g.name)]]);
+  .map((g, i) => [g, m => tagsOf(m, LABELS[i])]).concat([['Authors', authorsOf], ['Collections', m => groups.filter(g => g.ids.includes(m.id)).map(g => g.name)], ['My tags', m => myTagsOf(m)]]);
+const MY = 9;   // GROUPS[MY] = my own tags
 const groupOfLabel = l => LABELS.findIndex(re => re.test(l));
 const filters = { inc: new Set(), exc: new Set() }, openG = new Set();   // kept in memory only, never saved unencrypted
 const hasTag = (m, k) => { const i = k.indexOf('|'); return GROUPS[k.slice(0, i)][1](m).includes(k.slice(i + 1)); };
@@ -2378,27 +2399,30 @@ const tagName = k => k.slice(k.indexOf('|') + 1);
 let shelfKind = '';   // bookshelf: '' = everything, 'book', 'fic'
 const inView = m => location.hash === '#shelf' ? !shelfKind || (shelfKind === 'book') === (m.kind === 'book')
   : location.hash === '#unread' ? m.unread : m.kind !== 'book';
-const countsOf = get => {   // [tag, number of works], most common first
+// the fics left after the filters already chosen: each new filter narrows the next ones
+const passes = m => [...filters.inc].every(k => hasTag(m, k)) && ![...filters.exc].some(k => hasTag(m, k));
+const countsOf = (get, gi, pool) => {   // [tag, number of works among them], most common first; tags already chosen always stay
   const c = {};
-  index.filter(m => inView(m) && m.kind !== 'book').forEach(m => new Set(get(m)).forEach(t => c[t] = (c[t] || 0) + 1));
+  pool.forEach(m => new Set(get(m)).forEach(t => c[t] = (c[t] || 0) + 1));
+  [...filters.inc, ...filters.exc].filter(k => k.startsWith(gi + '|')).forEach(k => c[tagName(k)] ??= 0);
   return Object.entries(c).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 };
 
 /* Search boxes for Fandoms, Characters, Relationships and Additional Tags: every typed word must appear,
    so "harry" shows every relationship with Harry, and "draco harry" shows Draco/Harry in either order */
-const SEARCH = { 3: 'Type a fandom…', 4: 'Type a character…', 5: 'Type a name…', 6: 'Type a tag…' }, searchQ = {};
+const SEARCH = { 3: 'Type a fandom…', 4: 'Type a character…', 5: 'Type a name…', 6: 'Type a tag…', 9: 'Type one of your tags…' }, searchQ = {};
 const flat = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const matches = (t, q) => flat(q).split(/\s+/).filter(Boolean).every(w => flat(t).includes(w));
 function filterPanel() {
   const section = (id, title, body) => `<details data-g="${id}" ${openG.has(id) ? 'open' : ''}><summary>${title}</summary>${body}</details>`;
   const radio = (name, v, label, on) => `<label><input type="radio" name="${name}" value="${v}" ${on ? 'checked' : ''}>${esc(label)}</label>`;
-  const booksOnly = location.hash === '#shelf' && shelfKind === 'book';
+  const booksOnly = location.hash === '#shelf' && shelfKind === 'book', pool = index.filter(m => inView(m) && m.kind !== 'book' && passes(m));
   return (location.hash === '#shelf' ? section('show', 'Show', [['', 'Books & fanfics'], ['book', 'Books'], ['fic', 'Fanfics']]
       .map(([v, l]) => radio('kind', v, l, v === shelfKind)).join('')) : '') +
     (booksOnly ? '' : section('sort', 'Sort by', Object.entries(SORTS).map(([k, [l]]) => radio('sort', k, l, k === (pref('sort') || 'updated'))).join('')) +
       (filters.inc.size + filters.exc.size ? '<p><button id="fclear">Clear Filters</button></p>' : '') +
       [['inc', 'Include'], ['exc', 'Exclude']].map(([mode, title]) => `<h3>${title}</h3>` + GROUPS.map(([g, get], gi) => {
-        const list = countsOf(get);
+        const list = countsOf(get, gi, pool);
         const id = mode + gi, q = searchQ[id] || '';
         return list.length ? section(id, g, (SEARCH[gi] ? `<input type="search" class="tagsearch" data-s="${id}" placeholder="${SEARCH[gi]}" value="${esc(q)}">` : '') + list.map(([t, n]) =>
           `<label ${q && !matches(t, q) ? 'hidden' : ''}><input type="checkbox" data-f="${mode}" value="${esc(gi + '|' + t)}" ${filters[mode].has(gi + '|' + t) ? 'checked' : ''}>${esc(t)} (${n})</label>`).join('')) : '';
@@ -2407,7 +2431,7 @@ function filterPanel() {
 
 function filtered() {
   const [, val, asc] = SORTS[pref('sort')] || SORTS.updated, here = index.filter(inView);
-  return here.filter(m => m.kind !== 'book' && [...filters.inc].every(k => hasTag(m, k)) && ![...filters.exc].some(k => hasTag(m, k)))
+  return here.filter(m => m.kind !== 'book' && passes(m))
     .sort((a, b) => { const x = val(a), y = val(b);   // works without the number always go last
       return x == null || y == null ? (x == null) - (y == null) : (x > y ? 1 : x < y ? -1 : 0) * (asc ? 1 : -1); })
     .concat(here.filter(m => m.kind === 'book'));   // books are never filtered or sorted: they stay in the order added
@@ -2444,7 +2468,7 @@ function toolbar(draw) {
     if (t.name === 'sort') { pref('sort', t.value); return draw(); }
     const { f } = t.dataset, k = t.value, other = f === 'inc' ? 'exc' : 'inc';
     if (!f) return;
-    if (!t.checked) { filters[f].delete(k); return redraw(); }
+    if (!t.checked) { filters[f].delete(k); return redraw(true); }
     filters[f].add(k); filters[other].delete(k);
     if (f === 'inc' && k.startsWith('0|')) [...filters.inc].forEach(x => x !== k && x.startsWith('0|') && filters.inc.delete(x));  // one rating at a time, like AO3
     redraw(true);
@@ -2642,7 +2666,7 @@ function showSeries(name) {
    The collection keeps its name; only the order changes. */
 let drag = null, held = null, swallowClick = false;
 main.addEventListener('pointerdown', e => {
-  if (e.button > 0 || e.target.closest('a, button, select, input, textarea, .tag')) return;
+  if (e.button > 0 || e.target.closest('a, button, select, input, textarea, .tag, .myadd')) return;
   const card = e.target.closest('.blurb[data-id]'); if (!card) return;
   const inGroup = location.hash.startsWith('#g/'), x0 = e.clientX, y0 = e.clientY;
   const h = held = { card, x0, y0, armed: false, inGroup };
