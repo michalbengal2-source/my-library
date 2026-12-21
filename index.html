@@ -14,6 +14,13 @@
   /* Fonts, sizes and colours follow AO3's own stylesheet */
   :root { --red:#900; --ink:#2a2a2a; --muted:#777; --line:#ddd; --fs:12px; --ls:12px;
           --sans:"Lucida Grande","Lucida Sans Unicode","GNU Unifont",Verdana,Helvetica,sans-serif; --serif:Georgia,serif; }
+  /* dark mode: the whole page is turned dark in one go; pictures are turned back so they keep their real colours */
+  html.dark, html.dark dialog, html.dark #toast { filter:invert(1) hue-rotate(180deg) contrast(.82); }   /* dark grey, not pure black */
+  html.dark img, html.dark video, html.dark .pic, html.dark .thumb, html.dark [style*="url("],
+  html.dark header, html.dark #tabbar, html.dark button.primary, html.dark .set .seg button.on, html.dark .req { filter:contrast(1.22) invert(1) hue-rotate(180deg); }   /* the red bar, red buttons and AO3's coloured squares stay as they are */
+  html.dark body { background:#f2f2f2; }
+  html.dark .wtools > :not(select), html.dark .wtools .pair > * { background:#b0b0b0; border-color:#999; color:#000; box-shadow:none; }   /* reading buttons: lighter grey in dark mode */
+  html.dark .wtools select { background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23333' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right .45em center, #b0b0b0; border-color:#999; color:#000; box-shadow:none; }
   * { box-sizing: border-box; }
   [hidden] { display:none !important; }
   html { font-size:12px; }   /* default text size for the whole app */
@@ -33,6 +40,8 @@
   #hmedals { flex:1; display:flex; gap:4px; align-items:center; margin-left:8px; min-width:0; }
   #hmedals img { width:26px; height:26px; flex:none; }
   header .icon { background:none; border:0; color:#fff; font-size:1.6rem; padding:0 8px; }
+  header .moon { display:flex; align-items:center; padding:0 2px; position:relative; top:-2.75px; }   /* on the same line as ⚙ */
+  html.dark header .moon path { fill:currentColor; }   /* the moon is full while dark mode is on */
   header { transition: transform .25s; }
   body.hide-bar header { transform: translateY(-100%); }   /* bar slides away while scrolling down a chapter */
   body.full header { display:none !important; }            /* full screen: no bar at all */
@@ -422,6 +431,18 @@
   .d7 .sb em { font-style:normal; background:var(--red); color:#fff; padding:2px 4px; border-radius:2px; animation:tipPress 7s infinite; }
   @keyframes tipBar { 0%, 27% { opacity:0; } 30%, 86% { opacity:1; } 90%, 100% { opacity:0; } }
   @keyframes tipPress { 0%, 72% { transform:none; } 76% { transform:scale(1.2); } 80%, 100% { transform:none; } }
+  /* tip: the moon turns dark mode on */
+  .d8 .hd { position:absolute; left:0; right:0; top:0; height:16px; background:var(--red); display:flex; justify-content:flex-end; align-items:center; gap:4px; padding:0 5px; }
+  .d8 .hd .g { color:#fff; font:8px/9px sans-serif; height:9px; }
+  .d8 .hd svg { display:block; transform:translateY(-.22px); }   /* moon level with ⚙ */
+  .d8 .hd path { animation:tipMoon 6s infinite; }
+  @keyframes tipMoon { 0%, 44.9% { fill:none; } 45%, 94.9% { fill:#fff; } 95%, 100% { fill:none; } }   /* full moon while dark, like the real one */
+  .d8 .pg { position:absolute; left:0; right:0; top:16px; bottom:0; padding:6px 0; animation:tipDark 6s infinite; }
+  .d8 .pg i { margin:4px 7px; height:3px; animation:tipDarkL 6s infinite; }
+  .d8 .pg .t { background:var(--red); width:45%; }
+  @keyframes tipDark { 0%, 44.9% { background:#fff; } 45%, 94.9% { background:#2b2b2b; } 95%, 100% { background:#fff; } }   /* only two looks: light, then dark */
+  @keyframes tipDarkL { 0%, 44.9% { opacity:1; } 45%, 94.9% { opacity:.55; } 95%, 100% { opacity:1; } }
+  .d8 .tap { left:auto; right:12px; top:1px; bottom:auto; animation:tipTap 6s ease-out infinite; }
   /* tip: one picture or GIF on a fic's note */
   .d4 .nbx { position:absolute; left:6px; right:6px; top:10px; border:1.5px dashed var(--red); border-radius:3px; background:#fff; padding:5px 0; height:62px; }
   .d4 .nbx i { margin:4px 6px; height:3px; }
@@ -525,6 +546,7 @@
 <body>
 <header>
   <a class="brand" href="#">My Archive</a><span id="hmedals"></span>
+  <button class="icon moon" data-do="night" aria-label="Dark mode"><svg viewBox="0 0 24 24" width="19" height="19"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
   <button class="icon" data-do="go" data-arg="settings" aria-label="Settings">⚙</button>
   <button class="icon" data-do="lock" aria-label="Lock">🔒</button>
   <nav class="tabs">
@@ -604,6 +626,9 @@
   <div class="tip" data-v="1.0.38"><div class="demo d7"><div class="mc a"><i class="t"></i><i></i></div><div class="mc b"><i class="t"></i><i></i></div><div class="mc c"><i class="t"></i><i></i></div>
       <span class="hold"></span><span class="tap"></span><div class="sb"><em>Mark as read</em></div></div>
     <div><b>Mark several as read</b>In Not read yet, hold a fic to start choosing, then tap more fics. Mark them all as read at once.</div></div>
+  <div class="tip" data-v="1.0.39"><div class="demo d8"><div class="hd"><svg viewBox="0 0 24 24" width="7.5" height="7.5"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="#fff" stroke-width="2.4"/></svg><span class="g">⚙</span></div>
+      <div class="pg"><i class="t"></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i><i></i></div><span class="tap"></span></div>
+    <div><b>Dark mode</b>Tap the moon next to ⚙ to read in the dark, and tap it again to go back.</div></div>
   <div class="tip tpick" data-v="1.0.36"><div style="width:100%"><b>Pick your highlight colours</b><span style="font-size:.85rem;color:#777">You can change this any time in ⚙ Settings.</span>
     <div class="sets" style="margin-top:10px"></div></div></div>
   <p class="dots"></p>
@@ -643,7 +668,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = '1.0.38';   // shown in Settings and on the print screen, to check which version is running
+const APP_VERSION = '1.0.39';   // shown in Settings and on the print screen, to check which version is running
 const $ = (s, r = document) => r.querySelector(s);
 const main = $('#main'), enc = new TextEncoder(), dec = new TextDecoder();
 let noPw = false, key = null, index = [], groups = [], cache = {}, covers = {}, hiddenAt = 0;
@@ -693,6 +718,8 @@ const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const chName = (c, i) => c.title || 'Chapter ' + (i + 1);
 const fmtDate = d => d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
 const pref = (k, v) => { try { return v === undefined ? localStorage[k] : (localStorage[k] = v); } catch {} };
+const applyLook = () => document.documentElement.classList.toggle('dark', pref('look') === 'dark');   // dark mode: only the moon next to ⚙ turns it on and off
+applyLook();
 function toast(t, ms = 3500) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, ms); }
 
 /* Our own dialogs instead of the phone's, which show the app's web address at the top */
@@ -1513,6 +1540,7 @@ const actions = {
   readMode: () => chooseMode(),
   defMode(v) { pref('readMode', v); route(); },
   unreadOpt(v) { pref('unreadOff', v); route(); },
+  night() { pref('look', pref('look') === 'dark' ? '' : 'dark'); applyLook(); },   // the moon next to ⚙: one tap dark, the next tap back
   async setStats(id) {   // AO3's downloaded files don't include kudos, so they can be typed in
     if (!pref('kudosHelp')) {   // explained once, the first time ever
       await info('Kudos', `<p>The files AO3 lets you download don't include the number of kudos.</p>
@@ -2225,6 +2253,7 @@ $('#picdlg').addEventListener('click', () => $('#picdlg').close());
 
 /* What changed in each version (⚙ Settings → What's new) */
 const CHANGES = [
+  ['1.0.39', ['Dark mode: tap the moon next to ⚙, and tap it again to go back']],
   ['1.0.38', ['Hold a fic\'s card to choose Edit card or Add note', 'Edit card: delete any of a fic\'s own tags from that fic (it stops showing under that tag\'s filter)', 'Not read yet: hold a fic to start choosing several, then mark them all as read at once', 'Highlights: tap one to see its note (in quotes, joined to the line); colours change only in Edit', '✕ to close the small windows without changing anything', 'A clearer "Add picture or GIF" button instead of the paperclip']],
   ['1.0.37', ['Filters narrow each other: after one filter, the others show only what the remaining fics have', 'Your own tags show among the fic\'s tags, and tapping one shows every fic with it (also under My tags in the filters)', '"Highlight" in the phone\'s own menu (next to Copy)', 'The red bar slides away while scrolling any list, and comes back on a short scroll up', 'Fixed: "+ Add tag" sits on the same line as the other tags']],
   ['1.0.36', ['Highlight lines inside a fic, in 5 colour sets, with notes on lines', 'One picture or GIF on a fic\'s note', 'What\'s new, here in Settings']],
