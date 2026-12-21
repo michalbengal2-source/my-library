@@ -302,6 +302,45 @@
   @keyframes demoPage { 0% { opacity:0; } 50% { opacity:1; } 100% { opacity:0; } }
   .demo .tap { bottom:10px; left:40px; opacity:0; animation:demoTap 6s ease-out infinite; }
   @keyframes demoTap { 0%, 38% { opacity:0; transform:scale(.6); } 44% { opacity:1; transform:scale(1.2); } 50%, 100% { opacity:0; } }
+  /* highlights inside a fic */
+  mark.hlm { color:inherit; padding:0; border-radius:2px; cursor:pointer; }
+  mark.hlm.noted { border-bottom:1.5px dashed var(--red); }
+  mark.hlm.noted.end::after { content:"✎"; color:var(--red); font-size:.7em; vertical-align:super; margin-left:1px; }
+  body.hlhide mark.hlm { background:none !important; border-bottom:0; }
+  body.hlhide mark.hlm::after { display:none; }
+  #hlbar { position:fixed; z-index:40; background:#fff; border-radius:14px; box-shadow:0 3px 12px #0005; padding:5px 8px 1px; touch-action:none; user-select:none; -webkit-user-select:none; }
+  #hlbar .rowc { display:flex; gap:7px; align-items:center; }
+  #hlbar .rowc button { width:22px; height:22px; border-radius:50%; border:1px solid #0002; padding:0; min-width:0; box-shadow:none; }
+  #hlbar .rowc .pen { width:auto; height:auto; border:0; border-left:1px solid #eee; border-radius:0; background:none; color:var(--red); font-size:15px; padding:0 2px 0 8px; }
+  #hlbar .sd { text-align:center; font-size:6px; letter-spacing:2px; color:#ccc; line-height:9px; }
+  #hlbar .sd b { color:var(--red); }
+  dialog.soft .hq { border-left:4px solid; padding:6px 10px; font-style:italic; color:#444; margin:0 0 12px; line-height:1.45; }
+  dialog.soft .dots5 { display:flex; gap:12px; justify-content:center; margin:4px 0 12px; }
+  dialog.soft .dots5 button { flex:none; width:30px; height:30px; min-width:0; padding:0; border-radius:50%; border:1px solid #0002; }
+  dialog.soft .hlist { max-height:52vh; overflow:auto; margin:0 0 10px; }
+  dialog.soft .hli { display:block; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid #f1e6e6; border-radius:0; padding:10px 2px; box-shadow:none; height:auto; font:inherit; }
+  .hli small { display:block; color:#999; font-size:.8rem; }
+  .hli .q { padding:1px 3px; line-height:1.55; }
+  .hli .nt { display:block; margin-top:4px; color:#444; font-size:.9em; }
+  .mine .hlc { float:none; display:inline-block; margin-top:8px; font-size:inherit; text-decoration:none; border-bottom:1px dotted var(--red); }
+  /* one picture or GIF on a fic's note */
+  .mine .mpic { float:left; width:46px; height:46px; margin:2px 10px 4px 0; padding:0; border:0; border-radius:4px; overflow:hidden; background:#eee; min-width:0; box-shadow:none; }
+  .mine .mpic img { width:100%; height:100%; object-fit:cover; display:block; }
+  .mine::after { content:""; display:block; clear:both; }
+  dialog.soft .tawrap { position:relative; }
+  dialog.soft .tawrap .tbox { padding-bottom:30px; }
+  dialog.soft .clip { position:absolute; right:10px; bottom:22px; background:none; border:0; box-shadow:none; padding:2px; min-width:0; height:auto; font-size:1.2rem; }
+  dialog.soft .att { display:flex; gap:12px; align-items:center; margin:-6px 0 14px; }
+  dialog.soft .att[hidden] { display:none; }
+  dialog.soft .att .pv { position:relative; flex:none; }
+  dialog.soft .att .pv img { width:64px; height:64px; object-fit:cover; border-radius:6px; display:block; }
+  dialog.soft .att .pv button { position:absolute; top:-8px; right:-8px; width:22px; height:22px; min-width:0; padding:0; border-radius:50%; border:0; background:var(--red); color:#fff; font:bold 11px/22px sans-serif; }
+  dialog.soft .att small { color:#888; font-size:.8rem; line-height:1.4; }
+  #picdlg { padding:0; border:0; background:#000; width:100vw; max-width:100vw; height:100vh; max-height:100vh; border-radius:0; }
+  #picdlg[open] { display:grid; place-items:center; }
+  #picdlg::backdrop { background:#000; }
+  #picdlg img { max-width:100%; max-height:100%; object-fit:contain; }
+  .hlsets .sets { padding:10px 12px 4px; }
   /* first-fic tips: tags, notes, reordering (animated like the reading-mode demos) */
   #tipsdlg { width:min(94vw, 440px); }
   #tipsdlg h3 { margin:0 0 12px; text-align:center; }
@@ -522,10 +561,11 @@
       <div class="bar5"><span class="sA"><i style="background:#f2d27a"></i><i style="background:#f3b098"></i><i style="background:#bcd8a6"></i><i style="background:#eab8c8"></i><i style="background:#aecfeb"></i></span><span class="sB"><i style="background:#f6b3c8"></i><i style="background:#e3b0e0"></i><i style="background:#cdb6f2"></i><i style="background:#f7c1b5"></i><i style="background:#e8a7b8"></i></span><em>✎</em></div><span class="pn5">✎</span><span class="nt5"><i></i><i style="margin-right:20px"></i></span><span class="hold"></span></div>
     <div><b>Highlight</b>In a fic, select a line with your finger and tap a colour. Swipe the colours to change sets. Tap ✎ to add a note to that line.</div></div>
   <div class="tip tpick" data-v="1.0.36"><div style="width:100%"><b>Pick your highlight colours</b><span style="font-size:.85rem;color:#777">You can change this any time in ⚙ Settings.</span>
-    <div style="margin-top:10px"><button type="button" class="r" data-set="Cozy"><i class="rad"></i><span><b>Cozy</b><p><mark style="background:#f2d27a">“You’re late,”</mark> <mark style="background:#f3b098">he said,</mark> <mark style="background:#bcd8a6">like it was</mark> <mark style="background:#eab8c8">the best news</mark> <mark style="background:#aecfeb">he’d had all week.</mark></p></span></button><button type="button" class="r" data-set="Berry"><i class="rad"></i><span><b>Berry</b><p><mark style="background:#f6b3c8">“You’re late,”</mark> <mark style="background:#e3b0e0">he said,</mark> <mark style="background:#cdb6f2">like it was</mark> <mark style="background:#f7c1b5">the best news</mark> <mark style="background:#e8a7b8">he’d had all week.</mark></p></span></button><button type="button" class="r" data-set="Ocean"><i class="rad"></i><span><b>Ocean</b><p><mark style="background:#a8e6e2">“You’re late,”</mark> <mark style="background:#9fd3f0">he said,</mark> <mark style="background:#b8c6f5">like it was</mark> <mark style="background:#c3f0d8">the best news</mark> <mark style="background:#8fd0c8">he’d had all week.</mark></p></span></button><button type="button" class="r" data-set="Forest"><i class="rad"></i><span><b>Forest</b><p><mark style="background:#cfe0a8">“You’re late,”</mark> <mark style="background:#a9d1b0">he said,</mark> <mark style="background:#e3d3a3">like it was</mark> <mark style="background:#d8bfa0">the best news</mark> <mark style="background:#b5c99a">he’d had all week.</mark></p></span></button><button type="button" class="r" data-set="Vintage"><i class="rad"></i><span><b>Vintage</b><p><mark style="background:#efe1b8">“You’re late,”</mark> <mark style="background:#e6c2c2">he said,</mark> <mark style="background:#c3d1e3">like it was</mark> <mark style="background:#d8cbe3">the best news</mark> <mark style="background:#d9c7a8">he’d had all week.</mark></p></span></button></div></div></div>
+    <div class="sets" style="margin-top:10px"></div></div></div>
   <p class="dots"></p>
   <menu><button type="button" class="link" id="tipsskip">Skip</button><button type="button" class="primary" id="tipsnext">Next</button></menu>
 </form></dialog>
+<dialog id="picdlg"><img alt=""></dialog>
 <dialog id="modedlg">
   <h3>How would you like to read?</h3>
   <div class="modes">
@@ -559,7 +599,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = '1.0.35';   // shown in Settings and on the print screen, to check which version is running
+const APP_VERSION = '1.0.36';   // shown in Settings and on the print screen, to check which version is running
 const $ = (s, r = document) => r.querySelector(s);
 const main = $('#main'), enc = new TextEncoder(), dec = new TextDecoder();
 let noPw = false, key = null, index = [], groups = [], cache = {}, covers = {}, hiddenAt = 0;
@@ -801,7 +841,7 @@ const autoBkFolder = () => canAutoBk() ? Native.backupFolder() : '';
 const AUTO_EVERY = { day: 864e5, week: 7 * 864e5 };
 let autoBkBusy = false, folderThen = null;
 async function backupBlob() {
-  const data = Object.fromEntries(Object.entries(await entries()).map(([k, v]) => [k, b64(v)]));
+  const data = Object.fromEntries(Object.entries(await entries()).filter(([k]) => !(pref('bkNoPics') && /^(img|thm):/.test(k))).map(([k, v]) => [k, b64(v)]));
   return new Blob([JSON.stringify({ app: 'my-library', v: 1, data, medals: pref('medals') || '', medal: pref('medal') || '', medalTop: pref('medalTop') || '' })], { type: 'application/json' });
 }
 async function runAutoBackup(loud) {
@@ -1354,19 +1394,28 @@ const actions = {
     if (added) { await saveIndex(); toast('Tag added'); route(); }
   },
   myNote(id) { return actions.myEdit(id, true); },
+  hlList, hlHide() { pref('hlHide', pref('hlHide') === '1' ? '' : '1'); route(); },
+  hlDefault(n) { pref('hlSet', n); route(); },
+  bkPics(v) { pref('bkNoPics', v); route(); },
+  async pic(id) { const d = $('#picdlg'); d.querySelector('img').src = await unseal(key, await get('img:' + id)); d.showModal(); },
+  async whatsNew() {
+    const r = await softDialog(`<h3>What's new</h3><div class="hlist">${CHANGES.map(([v, l]) => `<p class="lbl2">${v}</p><ul style="margin:0 0 12px;padding-left:20px">${l.map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}</div>
+      <menu><button value="">Close</button><button value="tips" class="primary">Show the tips</button></menu>`);
+    if (r.v === 'tips') showTips(true);
+  },
   async myEdit(id, noteOnly) {
-    const m = index.find(x => x.id === id), tags = [...myTagsOf(m)];
+    const m = index.find(x => x.id === id), tags = [...myTagsOf(m)]; let pic;   // pic: a new picture, or 'remove'
     const chips = () => tags.map((t, i) => `<span>${esc(t)}<button type="button" data-rm="${i}" aria-label="Remove">✕</button></span>`).join('');
     const full = !(noteOnly && !m.note && !tags.length);
     const r = await softDialog(full
       ? `<h3>My tags &amp; notes</h3><p class="sub">${esc(m.title)}</p>
         <div class="lbl2">My tags</div><div class="chips">${chips()}</div>
         <input class="tbox" data-tags placeholder="+ add a tag" autocomplete="off"><div class="ac" hidden></div>
-        <div class="lbl2">My notes</div><textarea class="tbox" data-note>${esc(m.note || '')}</textarea>
+        <div class="lbl2">My notes</div>${noteBox(m.note)}
         <menu><button value="">Cancel</button><button value="save" class="primary">Save</button></menu>
         <button class="del" value="del">Delete my tags and notes</button>`
       : `<h3>Add a note</h3><p class="sub">${esc(m.title)}</p>
-        <textarea class="tbox" data-note placeholder="Anything you want to remember about this fic"></textarea>
+        ${noteBox('', 'Anything you want to remember about this fic')}
         <menu><button value="">Cancel</button><button value="save" class="primary">Save</button></menu>`,
       d => {
         if (full) {
@@ -1374,16 +1423,18 @@ const actions = {
           tagBox(d, () => tags, t => { if (!tags.some(x => x.toLowerCase() === t.toLowerCase())) tags.push(allMyTags().find(x => x.toLowerCase() === t.toLowerCase()) || t); redraw(); });
           d.querySelector('.chips').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { tags.splice(+b.dataset.rm, 1); redraw(); } });
         }
+        picBox(d, m, p => pic = p);
         if (noteOnly) setTimeout(() => d.querySelector('[data-note]').focus(), 50);
       });
     if (r.v === 'del') {
       if (!confirm(`Delete your tags and notes for "${m.title}"?`)) return;
-      delete m.myTags; delete m.note;
+      delete m.myTags; delete m.note; pic = 'remove';
     } else if (r.v === 'save') {
       if (r.typed && !tags.some(x => x.toLowerCase() === r.typed.toLowerCase())) tags.push(r.typed);
       if (tags.length) m.myTags = tags; else delete m.myTags;
       const note = (r.note || '').trim(); if (note) m.note = note; else delete m.note;
     } else return;
+    await savePic(m, pic);
     await saveIndex(); toast('Saved'); route();
   },
   async selRead() {
@@ -1560,7 +1611,7 @@ const actions = {
     for (const m of list) {
       const read = async p => data[p + m.id] ? unseal(bk, data[p + m.id]) : undefined, same = index.find(x => sameWork(x, m));
       if (same) { await joinWorks(same, m, read); idMap[m.id] = same.id; joined++; continue; }
-      for (const p of ['w:', 'c:', 'p:']) { const v = await read(p); if (v !== undefined) await put(p + m.id, await seal(key, v)); }
+      for (const p of ['w:', 'c:', 'p:', 'img:', 'thm:']) { const v = await read(p); if (v !== undefined) await put(p + m.id, await seal(key, v)); }
       index.push(m); idMap[m.id] = m.id; added++;
     }
     await joinDoubles();   // in case the backup itself had doubles
@@ -1575,7 +1626,7 @@ const actions = {
   },
   async remove(id) {
     if (!confirm('Delete this work from your archive?')) return;
-    await Promise.all([del('w:' + id), del('c:' + id), del('p:' + id)]);
+    await Promise.all([del('w:' + id), del('c:' + id), del('p:' + id), del('img:' + id), del('thm:' + id)]);
     index = index.filter(m => m.id !== id); await saveIndex();
     groups.forEach(g => g.ids = g.ids.filter(x => x !== id)); await saveGroups();
     location.hash = '';
@@ -1722,7 +1773,7 @@ main.addEventListener('click', e => { if (pressed && pressTarget(e)) { e.prevent
 // leaving the phone's full screen with Android's back gesture also brings the red bar back
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { document.body.classList.remove('full', 'hide-bar'); lastY = scrollY; barBack = Date.now(); } });
 main.addEventListener('dblclick', e => {   // double tap on the text toggles full screen
-  if (reading() && !e.target.closest('a, button, select')) { getSelection().removeAllRanges(); actions.full(); }
+  if (reading() && !e.target.closest('a, button, select, mark.hlm')) { getSelection().removeAllRanges(); actions.full(); }
 });
 main.addEventListener('change', e => {
   if (e.target.matches('.chsel')) location.replace('#' + e.target.value);
@@ -1787,7 +1838,8 @@ function route() {
   const here = shownHash = location.hash;
   const [view, id, ch] = location.hash.slice(1).split('/');
   if (view !== 'w' || id !== hold?.id) hold = null;
-  drawTabs();
+  drawTabs(); hlbar.hidden = true;
+  document.body.classList.toggle('hlhide', pref('hlHide') === '1');
   if (view !== 'w' && index.length && newTips().length) setTimeout(showTips, 700);   // what's new, once per update
   $('[data-tab=medals]').classList.toggle('dot', medalWaiting()); drawTopMedals();
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === (view === 'g' || view === 's' ? 'groups' : view)));
@@ -1806,6 +1858,7 @@ function route() {
   if (view === 'w') return showWork(id, ch).then(() => {
     const sec = $('section.chapter');
     if (y && sec) scrollTo(0, sec.offsetTop + y * sec.offsetHeight);
+    if (pendingHl) { main.querySelector(`mark[data-h="${pendingHl}"]`)?.scrollIntoView({ block: 'center' }); pendingHl = null; }
     followChapters(); updatePos(); savePlace();
   });
   savePlace();
@@ -1893,8 +1946,8 @@ function medalCard(md) {
 // the tips of every version newer than the last ones they saw, even if they skipped a few updates
 const verNum = v => (v || '0').split('.').reduce((n, x) => n * 1000 + +x, 0);
 const newTips = () => [...$('#tipsdlg').querySelectorAll('.tip')].filter(t => verNum(t.dataset.v) > verNum(pref('tipsSeen')) && verNum(t.dataset.v) <= verNum(APP_VERSION));
-function showTips() { const d = $('#tipsdlg'); if (d.open || !key || !index.length) return;
-  const tips = newTips(); if (!tips.length) return;
+function showTips(all) { const d = $('#tipsdlg'); if (d.open || !key || (!index.length && !all)) return;
+  const tips = all ? [...d.querySelectorAll('.tip')].filter(t => verNum(t.dataset.v) <= verNum(APP_VERSION)) : newTips(); if (!tips.length) return;
   if (document.querySelector('dialog[open]') || location.hash.startsWith('#w/')) return setTimeout(showTips, 1500);
   const nx = $('#tipsnext'), sk = $('#tipsskip'), pk = tips.find(t => t.classList.contains('tpick')); let i = 0;
   const draw = () => { d.querySelectorAll('.tip').forEach(t => t.hidden = t !== tips[i]);
@@ -1904,13 +1957,195 @@ function showTips() { const d = $('#tipsdlg'); if (d.open || !key || !index.leng
   const done = () => { pref('tipsSeen', APP_VERSION); d.close(); };
   // Skip: straight to the end, but a colour set still has to be picked if this update asks for one
   const skip = () => pk && !pref('hlSet') ? (i = tips.indexOf(pk), draw()) : done();
-  if (pk) { pk.querySelectorAll('.r').forEach(b => b.classList.toggle('on', b.dataset.set === pref('hlSet')));
+  if (pk) { pk.querySelector('.sets').innerHTML = setRows(pref('hlSet'));
     pk.onclick = e => { const r = e.target.closest('[data-set]'); if (!r) return;
       pk.querySelectorAll('.r').forEach(b => b.classList.toggle('on', b === r)); pref('hlSet', r.dataset.set); nx.disabled = false; }; }
   nx.onclick = () => i < tips.length - 1 ? (i++, draw()) : done();
   sk.onclick = skip;
   d.oncancel = e => { e.preventDefault(); skip(); };   // the phone's Back button works like Skip
   draw(); d.showModal(); }
+
+/* ---------- Highlights inside a fic ----------
+   Select a line → a small bar with the 5 colours of the fic's set (swipe it for another set; the fic keeps the last one used)
+   and ✎ for a note on the line. A highlight is kept by its chapter and its words (plus the words just before it),
+   so it stays in place when the text size changes or the fic gets new chapters. */
+const HL_SETS = { Cozy: ['#f2d27a', '#f3b098', '#bcd8a6', '#eab8c8', '#aecfeb'], Berry: ['#f6b3c8', '#e3b0e0', '#cdb6f2', '#f7c1b5', '#e8a7b8'],
+  Ocean: ['#a8e6e2', '#9fd3f0', '#b8c6f5', '#c3f0d8', '#8fd0c8'], Forest: ['#cfe0a8', '#a9d1b0', '#e3d3a3', '#d8bfa0', '#b5c99a'],
+  Vintage: ['#efe1b8', '#e6c2c2', '#c3d1e3', '#d8cbe3', '#d9c7a8'] }, HL_NAMES = Object.keys(HL_SETS);
+const defSet = () => HL_SETS[pref('hlSet')] ? pref('hlSet') : 'Cozy';
+const ficSet = m => HL_SETS[m?.hlSet] ? m.hlSet : defSet();
+const hlsOf = m => m?.hls || [];
+const SAMPLE = ['“You’re late,”', 'he said,', 'like it was', 'the best news', 'he’d had all week.'];
+const setRows = (on, doIt) => HL_NAMES.map(n => `<button type="button" class="r${n === on ? ' on' : ''}" data-set="${n}" ${doIt ? `data-do="${doIt}" data-arg="${n}"` : ''}>
+  <i class="rad"></i><span><b>${n}</b><p>${HL_SETS[n].map((c, k) => `<mark style="background:${c}">${SAMPLE[k]}</mark>`).join(' ')}</p></span></button>`).join('');
+let pendingHl = null;
+
+const textNodes = el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), a = []; while (w.nextNode()) a.push(w.currentNode); return a; };
+const offsetIn = (el, node, off) => { const r = document.createRange(); r.setStart(el, 0); r.setEnd(node, off); return r.toString().length; };
+function wrapHl(us, h) {   // marks the text from h.s to h.e (it may run over several paragraphs)
+  let pos = 0, last = null;
+  for (const t of textNodes(us)) {
+    const a = pos, b = pos += t.length;
+    if (b <= h.s || a >= h.e) continue;
+    let node = t;
+    if (h.s > a) node = node.splitText(h.s - a);
+    if (h.e < b) node.splitText(h.e - Math.max(a, h.s));
+    if (!/\S/.test(node.data) && !node.parentNode.closest('p, li, blockquote, h1, h2, h3, h4, h5, h6, td')) continue;   // line breaks between paragraphs
+    const mk = document.createElement('mark'); mk.className = 'hlm' + (h.n ? ' noted' : ''); mk.dataset.h = h.id; mk.style.background = h.c;
+    node.replaceWith(mk); mk.append(node); last = mk;
+  }
+  last?.classList.add('end');   // the ✎ of a noted line goes after its last word
+}
+function paintHls(sec) {
+  const m = reader?.m, us = sec?.querySelector('.userstuff'); if (!m || !us) return;
+  const j = +sec.dataset.ch;
+  if (us.querySelector('mark.hlm')) us.innerHTML = reader.w.chapters[j].body;
+  const full = us.textContent;
+  for (const h of hlsOf(m).filter(h => h.ch === j)) {
+    let at = -1, best = Infinity;
+    for (let k = full.indexOf(h.q); k >= 0; k = full.indexOf(h.q, k + 1)) {   // the same words can appear twice: the words before them decide
+      const d = (full.slice(Math.max(0, k - h.pre.length), k) === h.pre ? 0 : 1e9) + Math.abs(k - h.s);
+      if (d < best) { best = d; at = k; }
+    }
+    if (at >= 0) { h.s = at; h.e = at + h.q.length; wrapHl(us, h); }
+  }
+}
+const repaint = ch => paintHls(main.querySelector(`section.chapter[data-ch="${ch}"]`));
+
+function selInfo() {
+  const sel = getSelection(); if (!reader || !sel.rangeCount || sel.isCollapsed) return null;
+  const r = sel.getRangeAt(0), c = r.commonAncestorContainer, us = (c.nodeType === 1 ? c : c.parentElement)?.closest('section.chapter')?.querySelector('.userstuff');
+  if (!us || !main.contains(us) || !us.contains(c)) return null;   // the chapter's text only (not its notes, not two chapters at once)
+  const full = us.textContent;
+  let s = offsetIn(us, r.startContainer, r.startOffset), e = offsetIn(us, r.endContainer, r.endOffset);
+  while (s < e && /\s/.test(full[s])) s++;
+  while (e > s && /\s/.test(full[e - 1])) e--;
+  if (e - s < 1) return null;
+  return { ch: +us.closest('section.chapter').dataset.ch, s, e, q: full.slice(s, e), pre: full.slice(Math.max(0, s - 40), s), };
+}
+const hlbar = document.createElement('div'); hlbar.id = 'hlbar'; hlbar.hidden = true; document.body.append(hlbar);
+let hlSel = null, barDown = null;
+function drawBar() {
+  const n = ficSet(reader.m);
+  hlbar.innerHTML = `<div class="rowc">${HL_SETS[n].map(c => `<button data-c="${c}" style="background:${c}" aria-label="Highlight"></button>`).join('')}
+    <button class="pen" data-c="pen" aria-label="Highlight and add a note">✎</button></div><div class="sd">${HL_NAMES.map(x => x === n ? '<b>●</b>' : '●').join('')}</div>`;
+}
+document.addEventListener('selectionchange', () => { clearTimeout(hlbar.t); hlbar.t = setTimeout(() => {
+  if (barDown) return;
+  const i = selInfo(); if (!i) { hlbar.hidden = true; return; }
+  hlSel = i; drawBar(); hlbar.hidden = false; placeBar();
+}, 200); });
+function placeBar() {   // under the selection (the phone's own Copy menu sits above it), always on screen
+  const sel = getSelection(); if (hlbar.hidden || !sel.rangeCount) return;
+  const r = sel.getRangeAt(0).getBoundingClientRect(), h = hlbar.offsetHeight, w = hlbar.offsetWidth;
+  let top = r.bottom + 14; if (top + h > innerHeight - 10) top = r.top - h - 14;
+  hlbar.style.top = Math.min(innerHeight - h - 10, Math.max(10, top)) + 'px';
+  hlbar.style.left = Math.min(innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)) + 'px';
+}
+addEventListener('scroll', placeBar, { passive: true });
+hlbar.addEventListener('touchstart', e => e.preventDefault(), { passive: false });   // keeps the selection while the bar is tapped
+hlbar.addEventListener('pointerdown', e => { e.preventDefault(); barDown = [e.clientX, e.target.closest('[data-c]')?.dataset.c]; hlbar.setPointerCapture?.(e.pointerId); });
+hlbar.addEventListener('pointerup', e => {
+  if (!barDown) return; const [x0, c] = barDown, dx = e.clientX - x0; barDown = null;
+  if (Math.abs(dx) > 30) {   // swiped: the next or previous colour set, kept for this fic
+    const m = reader.m, k = HL_NAMES.indexOf(ficSet(m));
+    m.hlSet = HL_NAMES[(k + (dx < 0 ? 1 : -1) + HL_NAMES.length) % HL_NAMES.length]; saveIndex(); drawBar();
+  } else if (c) addHl(c);
+});
+async function addHl(c) {
+  const i = hlSel, m = reader?.m; if (!i || !m) return;
+  hlbar.hidden = true; hlSel = null; getSelection().removeAllRanges();
+  const h = { id: crypto.randomUUID().slice(0, 8), ch: i.ch, s: i.s, e: i.e, q: i.q, pre: i.pre, c: c === 'pen' ? HL_SETS[ficSet(m)][0] : c };
+  m.hls = [...hlsOf(m).filter(x => x.ch !== h.ch || x.e <= h.s || x.s >= h.e), h];   // a new highlight replaces the ones it covers
+  await saveIndex(); repaint(h.ch);
+  if (c === 'pen') hlNote(h.id);
+}
+const quote = h => `<div class="hq" style="border-color:${h.c};background:${h.c}55">${esc(h.q)}</div>`;
+async function hlNote(id) {
+  const m = reader?.m, h = hlsOf(m).find(x => x.id === id); if (!h) return;
+  const r = await softDialog(`<h3>Note on this line</h3>${quote(h)}<textarea class="tbox" data-note placeholder="What it made you think or feel">${esc(h.n || '')}</textarea>
+    <menu><button value="">Cancel</button><button value="save" class="primary">Save</button></menu>`, d => setTimeout(() => d.querySelector('[data-note]').focus(), 50));
+  if (r.v !== 'save') return;
+  const n = (r.note || '').trim(); if (n) h.n = n; else delete h.n;
+  await saveIndex(); repaint(h.ch);
+}
+async function hlSheet(id) {   // tapping a highlight: its note, another colour, or remove it
+  const m = reader?.m, h = hlsOf(m).find(x => x.id === id); if (!h) return;
+  const r = await softDialog(`${quote(h)}${h.n ? `<div class="lbl2">My note</div><p>${esc(h.n)}</p>` : ''}
+    <div class="dots5">${HL_SETS[ficSet(m)].map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-label="Change colour"></button>`).join('')}</div>
+    <menu><button value="del">Remove</button><button value="note" class="primary">${h.n ? 'Edit note' : '✎ Add note'}</button></menu>`,
+    d => d.querySelector('.dots5').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { d.returnValue = 'c' + b.dataset.c; d.close(); } }));
+  if (r.v === 'note') return hlNote(id);
+  if (r.v === 'del') m.hls = hlsOf(m).filter(x => x !== h);
+  else if (r.v.startsWith('c#')) h.c = r.v.slice(1);
+  else return;
+  await saveIndex(); repaint(h.ch);
+}
+main.addEventListener('click', e => {
+  const mk = e.target.closest('mark.hlm');
+  if (mk && reading() && getSelection().isCollapsed && !document.body.classList.contains('hlhide')) hlSheet(mk.dataset.h);
+});
+async function hlList(id) {   // all of a fic's highlights; tap one to go to it
+  const m = index.find(x => x.id === id), list = [...hlsOf(m)].sort((a, b) => a.ch - b.ch || a.s - b.s), hide = pref('hlHide') === '1';
+  const r = await softDialog(`<h3>My highlights</h3><p class="sub">${esc(m.title)}</p>
+    <div class="hlist">${list.map(h => `<button type="button" class="hli" data-h="${h.id}">${m.count > 1 ? `<small>Chapter ${h.ch + 1}</small>` : ''}<span class="q" style="background:${h.c}">${esc(h.q)}</span>${h.n ? `<span class="nt">✎ ${esc(h.n)}</span>` : ''}</button>`).join('')
+      || '<p class="center" style="color:#777">No highlights yet. Select a line in the fic to add one.</p>'}</div>
+    <menu><button value="hide">${hide ? 'Show highlights' : 'Hide highlights'}</button><button value="" class="primary">Close</button></menu>`,
+    d => d.querySelector('.hlist').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (b) { d.returnValue = 'go' + b.dataset.h; d.close(); } }));
+  if (r.v === 'hide') return actions.hlHide();
+  const h = list.find(x => 'go' + x.id === r.v); if (!h) return;
+  const mk = main.querySelector(`mark[data-h="${h.id}"]`);
+  if (reader?.m === m && mk) return mk.scrollIntoView({ block: 'center' });
+  pendingHl = h.id; const to = `#w/${m.id}/${h.ch}`;
+  if (location.hash === to) route(); else location.hash = to;
+}
+
+/* ---------- One picture or GIF on a fic's note ----------
+   Photos are made smaller (it never shows); GIFs stay as they are, up to 1.5 MB, so they keep moving.
+   The card loads only a tiny copy, and only when it scrolls into view, so long lists stay quick. */
+const GIF_MAX = 1.5e6, thumbs = {};
+const noteBox = (v, ph = '') => `<div class="tawrap"><textarea class="tbox" data-note placeholder="${ph}">${esc(v || '')}</textarea>
+  <button type="button" class="clip" aria-label="Add a picture or GIF">📎</button></div><div class="att" hidden></div><input type="file" accept="image/*" hidden>`;
+function canvasOf(bmp, w, h, sx = 0, sy = 0, sw = bmp.width, sh = bmp.height) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(bmp, sx, sy, sw, sh, 0, 0, w, h); return cv;
+}
+async function readPic(file) {
+  const gif = file.type === 'image/gif';
+  if (gif && file.size > GIF_MAX) { toast('GIFs can be up to 1.5 MB'); return null; }
+  let bmp; try { bmp = await createImageBitmap(file); } catch { toast("That picture couldn't be opened"); return null; }
+  const k = Math.min(1, 1280 / Math.max(bmp.width, bmp.height)), side = Math.min(bmp.width, bmp.height);
+  const full = gif ? await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(file); })
+    : canvasOf(bmp, Math.round(bmp.width * k), Math.round(bmp.height * k)).toDataURL('image/jpeg', 0.85);
+  const thumb = canvasOf(bmp, 120, 120, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side).toDataURL('image/jpeg', 0.8);
+  return { full, thumb };
+}
+function picBox(d, m, set) {   // the 📎 in a note window
+  const att = d.querySelector('.att'), input = d.querySelector('input[type=file]');
+  const show = src => { att.hidden = !src; att.innerHTML = src ? `<span class="pv"><img src="${src}" alt=""><button type="button" aria-label="Remove picture">✕</button></span>
+    <small>One picture or GIF per fic.<br>GIFs up to 1.5 MB.</small>` : ''; };
+  if (m.pic) get('thm:' + m.id).then(v => v && unseal(key, v)).then(t => t && !att.innerHTML && show(t)).catch(() => {});
+  d.querySelector('.clip').onclick = () => input.click();
+  input.onchange = async () => { const p = input.files[0] && await readPic(input.files[0]); input.value = ''; if (p) { set(p); show(p.thumb); } };
+  att.onclick = e => { if (e.target.closest('button')) { set('remove'); show(''); } };
+}
+async function savePic(m, p) {
+  if (p === 'remove') { await Promise.all([del('img:' + m.id), del('thm:' + m.id)]); delete m.pic; delete thumbs[m.id]; }
+  else if (p) { await put('img:' + m.id, await seal(key, p.full)); await put('thm:' + m.id, await seal(key, p.thumb)); m.pic = true; thumbs[m.id] = p.thumb; }
+}
+const thumbIO = new IntersectionObserver(es => es.forEach(async e => {
+  if (!e.isIntersecting) return; thumbIO.unobserve(e.target); const id = e.target.dataset.thm;
+  try { e.target.src = thumbs[id] ??= await unseal(key, await get('thm:' + id)); } catch { e.target.closest('.mpic')?.remove(); }   // e.g. a backup made without pictures
+}), { rootMargin: '400px' });
+new MutationObserver(() => main.querySelectorAll('img[data-thm]:not([data-o])').forEach(i => { i.dataset.o = 1; thumbIO.observe(i); })).observe(main, { childList: true, subtree: true });
+$('#picdlg').addEventListener('click', () => $('#picdlg').close());
+
+/* What changed in each version (⚙ Settings → What's new) */
+const CHANGES = [
+  ['1.0.36', ['Highlight lines inside a fic, in 5 colour sets, with notes on lines', 'One picture or GIF on a fic\'s note', 'What\'s new, here in Settings']],
+  ['1.0.35', ['Your own tags and notes on any fic', 'Drag fics to change the order of a collection', 'Relationship tags in bold', 'The top bar comes back after full screen']],
+  ['1.0.33', ['Chapter buttons in one row', 'Choose several fics in Unread and mark them read at once', 'A fic marks itself read once you\'re halfway']],
+  ['Earlier', ['Medals next to My Archive (up to 5)', 'A new Medals page']]];
+
 /* Reading mode: 'scroll' (continuous, like a book) or 'chapter' (one chapter at a time, like AO3) */
 // the default (⚙ Settings, By chapter unless changed) can be changed for a single fic with its Reading button
 const defaultMode = () => pref('readMode') || 'chapter';
@@ -2063,10 +2298,11 @@ function showAuthor(name) {
 /* My own tags and notes on a fic (kept encrypted with the fic's details, never in AO3's tag list) */
 const myTagsOf = m => m.myTags || [];
 const allMyTags = () => [...new Set(index.flatMap(myTagsOf))].sort((a, b) => a.localeCompare(b));
-const mine = m => myTagsOf(m).length || m.note
+const mine = m => myTagsOf(m).length || m.note || m.pic || hlsOf(m).length
   ? `<div class="mine"><button class="myadd" data-do="myEdit" data-arg="${m.id}">edit</button>
       ${myTagsOf(m).length ? `<h4>My tags</h4><div class="mt">${myTagsOf(m).map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
-      ${m.note ? `<h4>My notes</h4><p>${esc(m.note)}</p>` : ''}</div>`
+      ${m.note || m.pic ? `<h4>My notes</h4>${m.pic ? `<button class="mpic" data-do="pic" data-arg="${m.id}" aria-label="Picture"><img data-thm="${m.id}" alt=""></button>` : ''}<p>${esc(m.note || '')}</p>` : ''}
+      ${hlsOf(m).length ? `<button class="myadd hlc" data-do="hlList" data-arg="${m.id}">${hlsOf(m).length} highlight${hlsOf(m).length > 1 ? 's' : ''}</button>` : ''}</div>`
   : `<button class="myadd" data-do="myNote" data-arg="${m.id}">+ Add note</button>`;
 // a dialog of its own; resolves with the button pressed ('' if closed)
 function softDialog(html, setup) {
@@ -2311,6 +2547,7 @@ function followChapters() {
   while (!byChapter() && reader.upto < n - 1 && scrollY + innerHeight > root.scrollHeight - 2 * innerHeight) {   // near the end: add the next chapter
     const j = ++reader.upto;
     $('#chapters').insertAdjacentHTML('beforeend', chapterHTML(w.chapters[j], j, n, true));
+    paintHls($('#chapters').lastElementChild);
     if (j === n - 1) $('#workend').innerHTML = upNext(m);
   }
   const j = +currentChapter()?.dataset.ch;
@@ -2355,6 +2592,8 @@ async function showWork(id, ch) {
         ${m.cover ? '<option value="uncover">Remove cover</option>' : ''}
         ${n > 1 ? '<option value="print">Print (Lulu)</option><option value="add">Update from a new file</option>' : ''}
         ${unreadOff() ? '' : `<option value="toggleRead">${m.unread ? 'Mark as read' : 'Mark as not read yet'}</option>`}
+        <option value="hlList">My highlights${hlsOf(m).length ? ` (${hlsOf(m).length})` : ''}</option>
+        <option value="hlHide">${pref('hlHide') === '1' ? 'Show highlights' : 'Hide highlights'}</option>
         <option value="remove">Delete</option>
         ${groups.map(g => `<option value="grp:${g.id}">${g.ids.includes(id) ? '✓ ' : ''}${esc(g.name)}</option>`).join('')}
         <option value="grp:new">+ New collection</option></select>
@@ -2371,6 +2610,7 @@ async function showWork(id, ch) {
       <div id="workend">${i === n - 1 ? module(w.after) + upNext(m) : ''}</div>
     </div>
     <ul class="actions chnav">${byChapter(m) && i > 0 ? btn(i - 1, '← Previous chapter') : ''}<li><button data-do="top">↑ Top</button></li>${byChapter(m) && i < n - 1 ? btn(i + 1, 'Next chapter →') : ''}</ul>`;
+  paintHls($('section.chapter'));
   if (n > 1 && !pref('modeChosen')) chooseMode();   // the first fic with chapters: show the two ways of reading
 }
 
@@ -2520,12 +2760,19 @@ function showSettings() {
       ${stepper('ls', 'Text size: works list &amp; bookshelf')}
     </div>
 
+    <h2>Highlight colours</h2>
+    <div class="card tpick hlsets"><p class="note">The colours you see when you select a line in a fic. Swipe the colours there to use another set; each fic keeps the last set you used in it.</p>
+      <div class="sets">${setRows(defSet(), 'hlDefault')}</div></div>
+
     <h2>Backup &amp; moving to another phone</h2>
     <div class="card">
       <p class="note">${noPw ? 'Without a password the backup file is not protected, so keep it somewhere private.' : "The backup file is locked with your password."}
         Send it to yourself any way you like (cable, Drive, WhatsApp). On the new phone, open the app and choose "Restore from a backup file".</p>
       ${row('backup', 'Create a backup file')}
       ${row('merge', 'Add works from a backup file', "Fics you already have aren't added twice")}
+      <div class="row"><span class="lbl">Pictures in backups<small>The picture or GIF on your notes. Without them, backups are smaller and quicker</small></span>
+        <span class="seg">${[['', 'On'], ['1', 'Off']].map(([v, l]) =>
+          `<button data-do="bkPics" data-arg="${v}" class="${(pref('bkNoPics') || '') === v ? 'on' : ''}">${l}</button>`).join('')}</span></div>
     </div>
 
     <h2>Automatic backup</h2>
@@ -2548,7 +2795,7 @@ function showSettings() {
     </div>
 
     <h2>About</h2>
-    <div class="card">${row('intro', 'How My Archive works')}</div>
+    <div class="card">${row('whatsNew', "What's new", 'The tips for each update, and what changed')}${row('intro', 'How My Archive works')}</div>
     <p class="foot">${index.length} work${index.length === 1 ? '' : 's'} in your archive${noPw ? '' : ' · locks after 5 minutes in the background'}<br>Version ${APP_VERSION}</p>
   </div>`;
   get('rec').then(r => { const n = $('#recnote'); if (n) { n.classList.toggle('warn', !r); n.innerHTML = r
