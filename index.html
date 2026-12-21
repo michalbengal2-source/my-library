@@ -64,6 +64,8 @@
   /* AO3 work blurb (list) */
   ol.works { list-style:none; padding:0; margin:0; }
   .blurb { border:1px solid var(--line); box-shadow:1px 1px 3px #0001; padding:12px 14px; margin-bottom:14px; overflow:hidden; }
+  .blurb.drag { position:relative; z-index:20; box-shadow:0 8px 24px #0005; outline:3px solid var(--red); background:#fff; transition:none; }
+  body.dragging, body.dragging * { user-select:none; -webkit-user-select:none; }
   .blurb .hd { display:flex; gap:10px; align-items:flex-start; }
   .req { display:grid; grid-template-columns:repeat(2, 2.2em); gap:3px; flex:none; }
   .sq { aspect-ratio:1; display:grid; place-items:center; color:#fff; font:bold 1.45em/1 var(--serif); border:1px solid #0002; }
@@ -75,6 +77,31 @@
   ul.tags li { display:inline; }
   ul.tags li:not(:last-child)::after { content:", "; }
   ul.tags .warnings .tag { font-weight:bold; border:0; }
+  .tag.rel { font-weight:bold; }   /* relationships (A/B, A/B/C) */
+  /* my own tags and notes on a fic's card */
+  .myadd { background:none; border:0; box-shadow:none; padding:0; margin:0; min-width:0; height:auto; font:inherit; color:var(--red); border-bottom:1px dotted var(--red); border-radius:0; cursor:pointer; }
+  ul.tags li:has(+ li.atl)::after { content:" "; }
+  .blurb > .myadd { display:inline-block; margin-top:10px; }
+  .mine { border:2px dashed var(--red); border-radius:6px; padding:10px 12px; margin:12px 0 2px; }
+  .mine h4 { margin:0 0 6px; font-size:.85rem; color:var(--red); }
+  .mine h4 + .mt + h4, .mine .mt + h4 { margin-top:8px; }
+  .mine .mt span { background:#fbeaea; padding:1px 5px; border-radius:2px; margin:0 6px 4px 0; display:inline-block; }
+  .mine p { margin:0; white-space:pre-wrap; }
+  .mine .myadd { float:right; font-size:.85em; text-decoration:underline; border:0; }
+  dialog.soft .tbox { display:block; width:100%; box-sizing:border-box; margin:4px 0 14px; padding:12px 14px; font-size:1.05rem; border:2px solid #e6d6d6; border-radius:14px; background:#fdf8f8; font-family:inherit; }
+  dialog.soft .tbox:focus { outline:0; border-color:var(--red); background:#fff; box-shadow:0 0 0 4px #99000018; }
+  dialog.soft textarea.tbox { min-height:110px; resize:vertical; line-height:1.45; }
+  dialog.soft .sub { text-align:center; color:#666; font-size:.9rem; margin:-8px 0 12px; }
+  dialog.soft .lbl2 { font-size:.85rem; color:var(--red); font-weight:bold; margin:0 0 4px; }
+  dialog.soft .chips { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
+  dialog.soft .chips span { background:#fbeaea; padding:3px 8px; border-radius:2px; font-size:.95rem; }
+  dialog.soft .chips button { background:none; border:0; color:var(--red); padding:0 0 0 6px; min-width:0; height:auto; font:inherit; }
+  dialog.soft .ac { border:1.5px solid #e6d6d6; border-radius:12px; margin:-10px 0 14px; overflow:hidden; background:#fff; box-shadow:0 4px 12px #0001; }
+  dialog.soft .ac button { display:block; width:100%; text-align:left; padding:10px 14px; font-size:1rem; border:0; border-top:1px solid #f1e6e6; border-radius:0; background:#fff; height:auto; }
+  dialog.soft .ac button:first-child { border-top:0; }
+  dialog.soft .ac mark { background:none; color:var(--red); font-weight:bold; }
+  dialog.soft .ac .new { color:var(--red); }
+  dialog.soft .del { display:block; margin:12px auto 0; color:var(--red); font-size:.9rem; text-decoration:underline; background:none; border:0; }
   blockquote.summary { margin:10px 0 0; }
   main .toc-heading { display:none; }   /* AO3's hidden table-of-contents headings (Preface, Afterword…) */
   .gctl .pos { font-weight:bold; min-width:0; }
@@ -275,6 +302,93 @@
   @keyframes demoPage { 0% { opacity:0; } 50% { opacity:1; } 100% { opacity:0; } }
   .demo .tap { bottom:10px; left:40px; opacity:0; animation:demoTap 6s ease-out infinite; }
   @keyframes demoTap { 0%, 38% { opacity:0; transform:scale(.6); } 44% { opacity:1; transform:scale(1.2); } 50%, 100% { opacity:0; } }
+  /* first-fic tips: tags, notes, reordering (animated like the reading-mode demos) */
+  #tipsdlg { width:min(94vw, 440px); }
+  #tipsdlg h3 { margin:0 0 12px; text-align:center; }
+  .tip { display:flex; flex-direction:column; gap:14px; align-items:center; text-align:center; padding:4px 0 0; }
+  .tip[hidden] { display:none !important; }
+  .tip > div:last-child { font-size:1rem; line-height:1.45; color:#444; min-height:7.4em; }
+  .tip b { display:block; color:var(--red); font-size:1.1rem; margin-bottom:4px; }
+  .tip .demo { width:88px; height:124px; flex:none; zoom:1.6; }
+  #tipsdlg .dots { text-align:center; letter-spacing:6px; color:#ccc; margin:8px 0; }
+  #tipsdlg .dots b { color:var(--red); }
+  .mc { position:absolute; left:6px; right:6px; border:1px solid #ccc; border-radius:3px; background:#fff; padding:4px 0 3px; }
+  .mc i { margin:3px 5px; height:3px; }
+  .mc .t { background:var(--red); width:45%; }
+  .mc .tg { display:flex; gap:3px; margin:4px 5px 0; align-items:center; flex-wrap:wrap; }
+  .mc .tg u { width:14px; border-bottom:1px dotted #999; height:4px; }
+  .mc .tg em { font:normal 6.5px sans-serif; color:var(--red); border-bottom:1px dotted var(--red); line-height:1.1; }
+  .mc .tg s { font:normal 6.5px sans-serif; text-decoration:none; background:#fbeaea; color:#900; padding:0 2px; line-height:1.4; }
+  .d1 .mc, .d2 .mc { top:8px; }
+  .d1 .tg s { animation:tipChip 6s infinite; }
+  @keyframes tipChip { 0%, 42% { opacity:0; transform:scale(.4); } 50%, 92% { opacity:1; transform:none; } 100% { opacity:0; } }
+  .d1 .tap { left:38px; top:62px; bottom:auto; animation:tipTap 6s ease-out infinite; }
+  @keyframes tipTap { 0%, 30% { opacity:0; transform:scale(.6); } 36% { opacity:1; transform:scale(1.2); } 44%, 100% { opacity:0; } }
+  .d2 .nb { margin:5px 5px 0; border:1px dashed var(--red); border-radius:2px; padding:2px 0; animation:tipNote 6s infinite; transform-origin:top; }
+  .d2 .nb i { background:#e9c9c9; margin:2px 3px; }
+  @keyframes tipNote { 0%, 50% { opacity:0; transform:scaleY(0); } 58%, 92% { opacity:1; transform:none; } 100% { opacity:0; } }
+  .hold { position:absolute; width:16px; height:16px; border-radius:50%; background:#99000055; border:2px solid #990000aa; opacity:0; }
+  .hold::after { content:''; position:absolute; inset:-6px; border-radius:50%; border:2px solid var(--red); opacity:0; animation:inherit; animation-name:tipRing; }
+  .d2 .hold { left:34px; top:38px; animation:tipHold 6s infinite; }
+  @keyframes tipHold { 0%, 15% { opacity:0; } 20%, 50% { opacity:1; } 56%, 100% { opacity:0; } }
+  @keyframes tipRing { 0%, 20% { opacity:0; transform:scale(.5); } 48% { opacity:1; transform:scale(1.15); } 52%, 100% { opacity:0; } }
+  .d3 .mc { height:30px; transition:none; }
+  .d3 .a { top:8px; animation:tipA 7s ease-in-out infinite; z-index:2; }
+  .d3 .b { top:44px; animation:tipB 7s ease-in-out infinite; }
+  .d3 .c { top:80px; animation:tipFade 7s infinite; }
+  @keyframes tipA { 0%, 25% { transform:none; box-shadow:none; outline:0; } 30% { transform:scale(1.05); box-shadow:0 4px 10px #0005; outline:2px solid var(--red); }
+    60%, 66% { transform:translateY(36px) scale(1.05); box-shadow:0 4px 10px #0005; outline:2px solid var(--red); }
+    72%, 92% { transform:translateY(36px); box-shadow:none; outline:0; opacity:1; } 100% { transform:translateY(36px); opacity:0; } }
+  @keyframes tipB { 0%, 38% { transform:none; } 55%, 92% { transform:translateY(-36px); opacity:1; } 100% { transform:translateY(-36px); opacity:0; } }
+  @keyframes tipFade { 0%, 92% { opacity:1; } 100% { opacity:0; } }
+  .d3 .hold { left:34px; top:16px; z-index:3; animation:tipDrag 7s ease-in-out infinite; }
+  .d3 .hold::after { animation:tipRing3 7s infinite; }
+  @keyframes tipDrag { 0%, 8% { opacity:0; transform:none; } 12%, 25% { opacity:1; transform:none; } 60%, 66% { opacity:1; transform:translateY(36px); } 72%, 100% { opacity:0; transform:translateY(36px); } }
+  @keyframes tipRing3 { 0%, 12% { opacity:0; transform:scale(.5); } 26% { opacity:1; transform:scale(1.15); } 30%, 100% { opacity:0; } }
+  /* tip: one picture or GIF on a fic's note */
+  .d4 .nbx { position:absolute; left:6px; right:6px; top:10px; border:1.5px dashed var(--red); border-radius:3px; background:#fff; padding:5px 0; height:62px; }
+  .d4 .nbx i { margin:4px 6px; height:3px; }
+  .d4 .clip { position:absolute; right:3px; bottom:2px; font:9px sans-serif; }
+  .d4 .pic { position:absolute; left:6px; bottom:6px; width:20px; height:20px; border-radius:2px; background:linear-gradient(135deg,#7aa0c8,#2d4e7a); animation:tipPic 6s infinite; }
+  @keyframes tipPic { 0%, 45% { opacity:0; transform:scale(.3); } 52%, 92% { opacity:1; transform:none; } 100% { opacity:0; } }
+  .d4 .tap { left:auto; right:2px; top:60px; bottom:auto; animation:tipTap 6s ease-out infinite; }
+  /* tip: highlighting a line, swiping between colour sets */
+  .d5 .txl { position:absolute; left:8px; right:8px; top:46px; z-index:1; }
+  .d5 .txl i { margin:0 0 7px; height:4px; }
+  .d5 .hl { position:absolute; left:6px; top:55px; height:9px; width:0; border-radius:1px; animation:tipSel 11s infinite; }
+  @keyframes tipSel { 0% { width:0; background:#b3d4fc; opacity:1; border-bottom:0 dashed transparent; } 14% { width:62px; background:#b3d4fc; } 41% { width:62px; background:#b3d4fc; }
+    44%, 58% { width:62px; background:#e3b0e0; border-bottom:0 dashed transparent; } 60%, 92% { width:62px; background:#e3b0e0; opacity:1; border-bottom:1.5px dashed var(--red); }
+    100% { width:62px; background:#e3b0e0; opacity:0; border-bottom:1.5px dashed var(--red); } }
+  .d5 .bar5 { position:absolute; left:8px; top:26px; height:14px; width:74px; border-radius:8px; background:#fff; box-shadow:0 1px 5px #0005; overflow:hidden; animation:tipBar 11s infinite; }
+  @keyframes tipBar { 0%, 17% { opacity:0; } 20%, 55% { opacity:1; } 58%, 100% { opacity:0; } }
+  .d5 .bar5 span { position:absolute; top:3px; left:4px; display:flex; gap:3px; }
+  .d5 .bar5 span i { width:8px; height:8px; margin:0; border-radius:50%; }
+  .d5 .bar5 em { position:absolute; right:4px; top:1px; font:normal 8px sans-serif; color:var(--red); }
+  .d5 .bar5 .sA { animation:tipSA 11s infinite; } .d5 .bar5 .sB { animation:tipSB 11s infinite; }
+  @keyframes tipSA { 0%, 22% { transform:none; } 30%, 100% { transform:translateX(-70px); } }
+  @keyframes tipSB { 0%, 22% { transform:translateX(70px); } 30%, 100% { transform:none; } }
+  .d5 .pn5 { position:absolute; left:69px; top:50px; font:normal 7px sans-serif; color:var(--red); z-index:2; animation:tipPn 11s infinite; }
+  @keyframes tipPn { 0%, 58% { opacity:0; } 61%, 92% { opacity:1; } 100% { opacity:0; } }
+  .d5 .nt5 { position:absolute; left:6px; right:6px; bottom:6px; height:26px; border:1.5px dashed var(--red); border-radius:3px; background:#fff; z-index:2; animation:tipNt 11s infinite; }
+  .d5 .nt5 i { margin:5px 5px 0; height:3px; background:#e9c9c9; }
+  @keyframes tipNt { 0%, 55% { opacity:0; transform:translateY(12px); } 60%, 92% { opacity:1; transform:none; } 100% { opacity:0; } }
+  .d5 .hold { animation:tipFin5 11s ease-in-out infinite; z-index:3; }
+  .d5 .hold::after { display:none; }
+  @keyframes tipFin5 { 0% { opacity:1; left:0; top:51px; transform:none; } 14% { opacity:1; left:54px; top:51px; } 17% { opacity:0; left:54px; top:51px; }
+    20% { opacity:0; left:50px; top:25px; } 22% { opacity:1; left:50px; top:25px; } 30% { opacity:1; left:12px; top:25px; } 33% { opacity:0; left:12px; top:25px; }
+    36% { opacity:0; left:19px; top:25px; transform:none; } 38% { opacity:1; left:19px; top:25px; transform:none; } 41% { opacity:1; left:19px; top:25px; transform:scale(1.3); }
+    44% { opacity:1; left:19px; top:25px; transform:none; } 50% { opacity:1; left:66px; top:25px; transform:none; } 53% { opacity:1; left:66px; top:25px; transform:scale(1.3); }
+    56%, 100% { opacity:0; left:66px; top:25px; transform:none; } }
+  /* last step: pick a colour set (required) */
+  .tpick .r { display:flex; gap:10px; padding:8px 10px; border:1px solid #eee; border-radius:10px; margin-bottom:6px; align-items:flex-start; text-align:left; background:#fff; width:100%; box-sizing:border-box; }
+  .tpick .r.on { border:2px solid var(--red); background:#fff5f5; }
+  .tpick .rad { width:16px; height:16px; border-radius:50%; border:2px solid #bbb; flex:none; box-sizing:border-box; margin-top:2px; }
+  .tpick .r.on .rad { border:5px solid var(--red); }
+  .tpick .r b { display:block; font-size:.9rem; color:#2a2a2a; margin:0; } .tpick .r.on b { color:var(--red); }
+  .tpick .r p { margin:2px 0 0; font-size:.8rem; line-height:1.5; } .tpick mark { color:inherit; }
+  #tipsdlg .muted { text-align:center; margin:8px 0 12px; }
+  #tipsdlg menu { display:flex; justify-content:center; align-items:center; gap:18px; padding:0; margin:0; }
+  #tipsdlg menu .link[hidden] { display:none; }
   /* Settings: grouped cards */
   .set { max-width:560px; margin:0 auto; padding:2px 0 24px; }
   .set h2 { font:bold .78rem sans-serif; text-transform:uppercase; letter-spacing:.07em; color:var(--red); margin:22px 6px 6px; }
@@ -394,6 +508,24 @@
   <h3 id="readdlg-t"></h3><div id="readdlg-b"></div>
   <menu id="readdlg-m"></menu>
 </form></dialog>
+<dialog id="tipsdlg"><form method="dialog">
+  <h3>Make your fics yours</h3>
+  <div class="tip" data-v="1.0.35"><div class="demo d1"><div class="mc"><i class="t"></i><i></i><i class="s"></i><div class="tg"><u></u><u></u><u></u><s>comfy</s><em>+ Add tag</em></div><i></i><i class="s"></i></div><span class="tap"></span></div>
+    <div><b>Your own tags</b>Tap <span style="color:var(--red)">+ Add tag</span> at the end of a fic's tags. Pick one of your tags or type a new one.</div></div>
+  <div class="tip" data-v="1.0.35"><div class="demo d2"><div class="mc"><i class="t"></i><i></i><i class="s"></i><div class="tg"><u></u><u></u><u></u></div><i></i><div class="nb"><i></i><i class="s"></i></div></div><span class="hold"></span></div>
+    <div><b>Notes</b>Hold your finger on a fic's card (not its title) to write yourself a note. Holding the title still opens it in a new tab.</div></div>
+  <div class="tip" data-v="1.0.36"><div class="demo d4"><div class="nbx"><i class="t"></i><i></i><i class="s"></i><span class="clip">📎</span><span class="pic"></span></div><span class="tap"></span></div>
+    <div><b>A picture or GIF</b>Tap 📎 in a fic's note to add one picture or GIF from your phone. It shows small on the card; tap it to see it big.</div></div>
+  <div class="tip" data-v="1.0.35"><div class="demo d3"><div class="mc a"><i class="t"></i><i></i><i class="s"></i></div><div class="mc b"><i class="t"></i><i></i><i class="s"></i></div><div class="mc c"><i class="t"></i><i></i><i class="s"></i></div><span class="hold"></span></div>
+    <div><b>Change the order of a collection</b>In a collection, hold a fic and drag it up or down.</div></div>
+  <div class="tip" data-v="1.0.36"><div class="demo d5"><div class="txl"><i></i><i class="s"></i><i></i><i></i><i class="s"></i><i></i></div><span class="hl"></span>
+      <div class="bar5"><span class="sA"><i style="background:#f2d27a"></i><i style="background:#f3b098"></i><i style="background:#bcd8a6"></i><i style="background:#eab8c8"></i><i style="background:#aecfeb"></i></span><span class="sB"><i style="background:#f6b3c8"></i><i style="background:#e3b0e0"></i><i style="background:#cdb6f2"></i><i style="background:#f7c1b5"></i><i style="background:#e8a7b8"></i></span><em>✎</em></div><span class="pn5">✎</span><span class="nt5"><i></i><i style="margin-right:20px"></i></span><span class="hold"></span></div>
+    <div><b>Highlight</b>In a fic, select a line with your finger and tap a colour. Swipe the colours to change sets. Tap ✎ to add a note to that line.</div></div>
+  <div class="tip tpick" data-v="1.0.36"><div style="width:100%"><b>Pick your highlight colours</b><span style="font-size:.85rem;color:#777">You can change this any time in ⚙ Settings.</span>
+    <div style="margin-top:10px"><button type="button" class="r" data-set="Cozy"><i class="rad"></i><span><b>Cozy</b><p><mark style="background:#f2d27a">“You’re late,”</mark> <mark style="background:#f3b098">he said,</mark> <mark style="background:#bcd8a6">like it was</mark> <mark style="background:#eab8c8">the best news</mark> <mark style="background:#aecfeb">he’d had all week.</mark></p></span></button><button type="button" class="r" data-set="Berry"><i class="rad"></i><span><b>Berry</b><p><mark style="background:#f6b3c8">“You’re late,”</mark> <mark style="background:#e3b0e0">he said,</mark> <mark style="background:#cdb6f2">like it was</mark> <mark style="background:#f7c1b5">the best news</mark> <mark style="background:#e8a7b8">he’d had all week.</mark></p></span></button><button type="button" class="r" data-set="Ocean"><i class="rad"></i><span><b>Ocean</b><p><mark style="background:#a8e6e2">“You’re late,”</mark> <mark style="background:#9fd3f0">he said,</mark> <mark style="background:#b8c6f5">like it was</mark> <mark style="background:#c3f0d8">the best news</mark> <mark style="background:#8fd0c8">he’d had all week.</mark></p></span></button><button type="button" class="r" data-set="Forest"><i class="rad"></i><span><b>Forest</b><p><mark style="background:#cfe0a8">“You’re late,”</mark> <mark style="background:#a9d1b0">he said,</mark> <mark style="background:#e3d3a3">like it was</mark> <mark style="background:#d8bfa0">the best news</mark> <mark style="background:#b5c99a">he’d had all week.</mark></p></span></button><button type="button" class="r" data-set="Vintage"><i class="rad"></i><span><b>Vintage</b><p><mark style="background:#efe1b8">“You’re late,”</mark> <mark style="background:#e6c2c2">he said,</mark> <mark style="background:#c3d1e3">like it was</mark> <mark style="background:#d8cbe3">the best news</mark> <mark style="background:#d9c7a8">he’d had all week.</mark></p></span></button></div></div></div>
+  <p class="dots"></p>
+  <menu><button type="button" class="link" id="tipsskip">Skip</button><button type="button" class="primary" id="tipsnext">Next</button></menu>
+</form></dialog>
 <dialog id="modedlg">
   <h3>How would you like to read?</h3>
   <div class="modes">
@@ -427,7 +559,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = '1.0.33';   // shown in Settings and on the print screen, to check which version is running
+const APP_VERSION = '1.0.35';   // shown in Settings and on the print screen, to check which version is running
 const $ = (s, r = document) => r.querySelector(s);
 const main = $('#main'), enc = new TextEncoder(), dec = new TextDecoder();
 let noPw = false, key = null, index = [], groups = [], cache = {}, covers = {}, hiddenAt = 0;
@@ -1212,6 +1344,48 @@ const actions = {
   },
   lock: start,
   top: () => scrollTo(0, 0),
+  async myTag(id) {
+    const m = index.find(x => x.id === id); let added = false;
+    const r = await softDialog(`<h3>Add a tag</h3><p class="sub">${esc(m.title)}</p>
+      <input class="tbox" data-tags placeholder="e.g. comfort read" autocomplete="off"><div class="ac" hidden></div>
+      <menu><button value="">Cancel</button><button value="add" class="primary">Add</button></menu>`,
+      d => { tagBox(d, () => myTagsOf(m), t => { addMyTag(m, t); added = true; d.close(); }); setTimeout(() => d.querySelector('.tbox').focus(), 50); });
+    if (r.v === 'add' && r.typed) { addMyTag(m, r.typed); added = true; }
+    if (added) { await saveIndex(); toast('Tag added'); route(); }
+  },
+  myNote(id) { return actions.myEdit(id, true); },
+  async myEdit(id, noteOnly) {
+    const m = index.find(x => x.id === id), tags = [...myTagsOf(m)];
+    const chips = () => tags.map((t, i) => `<span>${esc(t)}<button type="button" data-rm="${i}" aria-label="Remove">✕</button></span>`).join('');
+    const full = !(noteOnly && !m.note && !tags.length);
+    const r = await softDialog(full
+      ? `<h3>My tags &amp; notes</h3><p class="sub">${esc(m.title)}</p>
+        <div class="lbl2">My tags</div><div class="chips">${chips()}</div>
+        <input class="tbox" data-tags placeholder="+ add a tag" autocomplete="off"><div class="ac" hidden></div>
+        <div class="lbl2">My notes</div><textarea class="tbox" data-note>${esc(m.note || '')}</textarea>
+        <menu><button value="">Cancel</button><button value="save" class="primary">Save</button></menu>
+        <button class="del" value="del">Delete my tags and notes</button>`
+      : `<h3>Add a note</h3><p class="sub">${esc(m.title)}</p>
+        <textarea class="tbox" data-note placeholder="Anything you want to remember about this fic"></textarea>
+        <menu><button value="">Cancel</button><button value="save" class="primary">Save</button></menu>`,
+      d => {
+        if (full) {
+          const redraw = () => d.querySelector('.chips').innerHTML = chips();
+          tagBox(d, () => tags, t => { if (!tags.some(x => x.toLowerCase() === t.toLowerCase())) tags.push(allMyTags().find(x => x.toLowerCase() === t.toLowerCase()) || t); redraw(); });
+          d.querySelector('.chips').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { tags.splice(+b.dataset.rm, 1); redraw(); } });
+        }
+        if (noteOnly) setTimeout(() => d.querySelector('[data-note]').focus(), 50);
+      });
+    if (r.v === 'del') {
+      if (!confirm(`Delete your tags and notes for "${m.title}"?`)) return;
+      delete m.myTags; delete m.note;
+    } else if (r.v === 'save') {
+      if (r.typed && !tags.some(x => x.toLowerCase() === r.typed.toLowerCase())) tags.push(r.typed);
+      if (tags.length) m.myTags = tags; else delete m.myTags;
+      const note = (r.note || '').trim(); if (note) m.note = note; else delete m.note;
+    } else return;
+    await saveIndex(); toast('Saved'); route();
+  },
   async selRead() {
     const ms = index.filter(m => unreadSel.has(m.id));
     ms.forEach(m => m.unread = false); unreadSel.clear(); drawSel();
@@ -1236,7 +1410,9 @@ const actions = {
     await saveIndex(); route();
   },
   full() {   // double tap while reading: hides the red bar and Android's own bars; double tap again (or Back) brings them back
-    phoneFull(document.body.classList.toggle('full'));
+    const on = document.body.classList.toggle('full');
+    if (!on) { document.body.classList.remove('hide-bar'); lastY = scrollY; barBack = Date.now(); }   // leaving full screen brings back the red bar too, wherever you are in the fic
+    phoneFull(on);
   },
   size(arg) { const [k, d] = arg.split(','); pref(k, Math.min(28, Math.max(10, size(k) + +d))); applySizes(); if (location.hash === '#settings') route(); },
   async create() {
@@ -1544,7 +1720,7 @@ main.addEventListener('pointermove', e => { if (pressAt && Math.hypot(e.clientX 
 main.addEventListener('contextmenu', e => { if (pressTarget(e)) e.preventDefault(); });
 main.addEventListener('click', e => { if (pressed && pressTarget(e)) { e.preventDefault(); e.stopPropagation(); pressed = false; } }, true);
 // leaving the phone's full screen with Android's back gesture also brings the red bar back
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) document.body.classList.remove('full'); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { document.body.classList.remove('full', 'hide-bar'); lastY = scrollY; barBack = Date.now(); } });
 main.addEventListener('dblclick', e => {   // double tap on the text toggles full screen
   if (reading() && !e.target.closest('a, button, select')) { getSelection().removeAllRanges(); actions.full(); }
 });
@@ -1612,6 +1788,7 @@ function route() {
   const [view, id, ch] = location.hash.slice(1).split('/');
   if (view !== 'w' || id !== hold?.id) hold = null;
   drawTabs();
+  if (view !== 'w' && index.length && newTips().length) setTimeout(showTips, 700);   // what's new, once per update
   $('[data-tab=medals]').classList.toggle('dot', medalWaiting()); drawTopMedals();
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === (view === 'g' || view === 's' ? 'groups' : view)));
   scrollTo(0, 0);
@@ -1653,11 +1830,11 @@ function updatePos() {
   const len = Math.max(24, innerHeight * innerHeight / total);
   Object.assign(pos.style, { height: len + 'px', top: scrollY / max * (innerHeight - len) + 'px' });
 }
-let lastY = 0;
+let lastY = 0, barBack = 0;   // barBack: when full screen was left (the phone's bars coming back move the page a little; that isn't scrolling down)
 addEventListener('scroll', () => {
   updatePos();
   if (Math.abs(scrollY - lastY) < 8) return;
-  document.body.classList.toggle('hide-bar', reading() && scrollY > 60 && scrollY > lastY);
+  if (Date.now() - barBack > 1000) document.body.classList.toggle('hide-bar', reading() && scrollY > 60 && scrollY > lastY);
   lastY = scrollY;
   if (reading()) { followChapters(); autoRead(); }
   savePlace();
@@ -1711,6 +1888,29 @@ function medalCard(md) {
   return `<div class="medalcard ${st !== 'open' && !mine ? 'locked' : ''}">${pics}
     <h3>${esc(md.title)}</h3><p>${esc(md.text)}</p>${md.credit ? `<p class="muted">Medal idea by ${esc(md.credit)}</p>` : ''}${when}${medalBtn(md.id)}${md.imgs && mine ? `<button class="link" data-do="medalDesign" data-arg="${md.id}">Change design</button>` : ''}</div>`;
 }
+// tips about my own tags, notes and reordering: shown once, after the first fic is added
+// what's new: every tip belongs to the version that brought it (data-v). Anyone who opens the app sees, once,
+// the tips of every version newer than the last ones they saw, even if they skipped a few updates
+const verNum = v => (v || '0').split('.').reduce((n, x) => n * 1000 + +x, 0);
+const newTips = () => [...$('#tipsdlg').querySelectorAll('.tip')].filter(t => verNum(t.dataset.v) > verNum(pref('tipsSeen')) && verNum(t.dataset.v) <= verNum(APP_VERSION));
+function showTips() { const d = $('#tipsdlg'); if (d.open || !key || !index.length) return;
+  const tips = newTips(); if (!tips.length) return;
+  if (document.querySelector('dialog[open]') || location.hash.startsWith('#w/')) return setTimeout(showTips, 1500);
+  const nx = $('#tipsnext'), sk = $('#tipsskip'), pk = tips.find(t => t.classList.contains('tpick')); let i = 0;
+  const draw = () => { d.querySelectorAll('.tip').forEach(t => t.hidden = t !== tips[i]);
+    d.querySelector('.dots').innerHTML = tips.length > 1 ? tips.map((_, k) => k === i ? '<b>●</b>' : '●').join('') : '';
+    const last = i === tips.length - 1;
+    nx.textContent = last ? 'Done' : 'Next'; nx.disabled = tips[i] === pk && !pref('hlSet'); sk.hidden = last; };
+  const done = () => { pref('tipsSeen', APP_VERSION); d.close(); };
+  // Skip: straight to the end, but a colour set still has to be picked if this update asks for one
+  const skip = () => pk && !pref('hlSet') ? (i = tips.indexOf(pk), draw()) : done();
+  if (pk) { pk.querySelectorAll('.r').forEach(b => b.classList.toggle('on', b.dataset.set === pref('hlSet')));
+    pk.onclick = e => { const r = e.target.closest('[data-set]'); if (!r) return;
+      pk.querySelectorAll('.r').forEach(b => b.classList.toggle('on', b === r)); pref('hlSet', r.dataset.set); nx.disabled = false; }; }
+  nx.onclick = () => i < tips.length - 1 ? (i++, draw()) : done();
+  sk.onclick = skip;
+  d.oncancel = e => { e.preventDefault(); skip(); };   // the phone's Back button works like Skip
+  draw(); d.showModal(); }
 /* Reading mode: 'scroll' (continuous, like a book) or 'chapter' (one chapter at a time, like AO3) */
 // the default (⚙ Settings, By chapter unless changed) can be changed for a single fic with its Reading button
 const defaultMode = () => pref('readMode') || 'chapter';
@@ -1860,8 +2060,43 @@ function showAuthor(name) {
     <div id="out"><ol class="works">${works.map(m => blurb(m)).join('')}</ol></div>`;
 }
 
+/* My own tags and notes on a fic (kept encrypted with the fic's details, never in AO3's tag list) */
+const myTagsOf = m => m.myTags || [];
+const allMyTags = () => [...new Set(index.flatMap(myTagsOf))].sort((a, b) => a.localeCompare(b));
+const mine = m => myTagsOf(m).length || m.note
+  ? `<div class="mine"><button class="myadd" data-do="myEdit" data-arg="${m.id}">edit</button>
+      ${myTagsOf(m).length ? `<h4>My tags</h4><div class="mt">${myTagsOf(m).map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+      ${m.note ? `<h4>My notes</h4><p>${esc(m.note)}</p>` : ''}</div>`
+  : `<button class="myadd" data-do="myNote" data-arg="${m.id}">+ Add note</button>`;
+// a dialog of its own; resolves with the button pressed ('' if closed)
+function softDialog(html, setup) {
+  return new Promise(res => {
+    const d = document.createElement('dialog'); d.className = 'soft'; d.innerHTML = html; document.body.append(d);
+    d.addEventListener('click', e => { const b = e.target.closest('menu button, .del'); if (b) { d.returnValue = b.value; d.close(); } });
+    d.addEventListener('close', () => { res({ v: d.returnValue || '', note: d.querySelector('[data-note]')?.value, typed: d.querySelector('[data-tags]')?.value.trim() }); d.remove(); });
+    setup?.(d); d.showModal();
+  });
+}
+// a tag box that suggests my existing tags while typing; pick(tag) is called with the chosen or typed tag
+function tagBox(d, have, pick) {
+  const box = d.querySelector('.tbox[data-tags]'), ac = d.querySelector('.ac');
+  const draw = () => {
+    const q = box.value.trim(), lq = q.toLowerCase();
+    const hits = q ? allMyTags().filter(t => !have().includes(t) && t.toLowerCase().includes(lq)).slice(0, 6) : [];
+    const mark = t => { const i = t.toLowerCase().indexOf(lq); return esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
+    ac.innerHTML = hits.map(t => `<button type="button" data-t="${esc(t)}">${mark(t)}</button>`).join('');   // a new tag is added with Add
+    ac.hidden = !ac.innerHTML;
+  };
+  box.addEventListener('input', draw);
+  box.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (box.value.trim()) { pick(box.value.trim()); box.value = ''; draw(); } } });
+  ac.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) { pick(b.dataset.t); box.value = ''; draw(); box.focus(); } });
+  draw();
+}
+const addMyTag = (m, t) => { t = allMyTags().find(x => x.toLowerCase() === t.toLowerCase()) || t;   // same spelling as the tag I already have
+  if (!myTagsOf(m).some(x => x.toLowerCase() === t.toLowerCase())) m.myTags = [...myTagsOf(m), t]; };
+
 function blurb(m, extra = '') {
-  const tag = (gi, t) => `<span class="tag" data-k="${esc(gi + '|' + t)}">${esc(t)}</span>`;
+  const tag = (gi, t) => `<span class="tag${gi === 5 && t.includes('/') ? ' rel' : ''}" data-k="${esc(gi + '|' + t)}">${esc(t)}</span>`;
   const group = (gi, cls) => GROUPS[gi][1](m).map(t => `<li class="${cls}">${tag(gi, t)}</li>`).join('');
   const lang = tagsOf(m, /^language/i).join(', ');
   return `<li class="blurb" data-id="${m.id}">
@@ -1869,7 +2104,7 @@ function blurb(m, extra = '') {
       <div class="ttl"><h4><a href="#w/${m.id}/${m.last ?? 0}">${esc(m.title)}</a> by ${authorsOf(m).map(authorLink).join(', ')}</h4>
         <h5>${GROUPS[3][1](m).map(t => tag(3, t)).join(', ')}</h5></div>
       <p class="date">${fmtDate(m.date)}</p></div>
-    <ul class="tags">${group(1, 'warnings')}${group(5, '')}${group(4, '')}${group(6, '')}</ul>
+    <ul class="tags">${group(1, 'warnings')}${group(5, '')}${group(4, '')}${group(6, '')}<li class="atl"><button class="myadd" data-do="myTag" data-arg="${m.id}">+ Add tag</button></li></ul>
     ${m.summary ? `<blockquote class="summary">${m.summary}</blockquote>` : ''}
     ${seriesOf(m).map(s => `<p class="series">Part <b>${s.part}</b> of <a href="#s/${encodeURIComponent(s.name)}"><b>${esc(s.name)}</b></a></p>`).join('')}
     ${groups.filter(g => g.ids.includes(m.id)).map(g => `<p class="series">Part <b>${g.ids.indexOf(m.id) + 1}</b> of <a href="#g/${g.id}"><b>${esc(g.name)}</b></a></p>`).join('')}
@@ -1878,7 +2113,7 @@ function blurb(m, extra = '') {
       m.kind !== 'book' && ['Kudos', stat(m, 'Kudos')?.toLocaleString('en') ?? '–'], ['Chapters', esc(m.chapters)],
       ...STATS.filter(k => k !== 'Kudos' && stat(m, k) != null).map(k => [k, stat(m, k).toLocaleString('en')]),
       m.rating && ['My Rating', m.rating + '/10'], ['Read', m.last == null ? 'Not yet' : 'Ch. ' + (m.last + 1)]]
-      .filter(Boolean).map(([l, v]) => `<div><dt>${l}:</dt><dd>${v}</dd></div>`).join('')}</dl>${extra}
+      .filter(Boolean).map(([l, v]) => `<div><dt>${l}:</dt><dd>${v}</dd></div>`).join('')}</dl>${mine(m)}${extra}
   </li>`;
 }
 
@@ -2102,7 +2337,7 @@ async function showWork(id, ch) {
       ['Kudos', 'Hits'].filter(k => stat(m, k) != null).map(k => ` <span class="st">${k}: ${stat(m, k).toLocaleString('en')}</span>`).join('')
     : /^series/i.test(l) ? v.map(t => { const name = t.match(/Part \d+ of (.+)/i)?.[1];   // "Part 2 of Name" opens the series
         return name ? `<a class="tag" href="#s/${encodeURIComponent(name)}">${esc(t)}</a>` : `<span class="tag">${esc(t)}</span>`; }).join(', ')
-    : v.map(t => `<span class="tag" ${groupOfLabel(l) >= 0 ? `data-k="${esc(groupOfLabel(l) + '|' + t)}"` : ''}>${esc(t)}</span>`).join(', ');
+    : v.map(t => `<span class="tag${groupOfLabel(l) === 5 && t.includes('/') ? ' rel' : ''}" ${groupOfLabel(l) >= 0 ? `data-k="${esc(groupOfLabel(l) + '|' + t)}"` : ''}>${esc(t)}</span>`).join(', ');
   const warn = l => /warning/i.test(l) ? 'warning' : '';
 
   main.innerHTML = `
@@ -2162,6 +2397,69 @@ function showSeries(name) {
     <div id="out"><ol class="works">${works.map(m => blurb(m)).join('')}</ol></div>`;
 }
 
+/* Holding a fic's card (not its title) opens my note for it, everywhere in the app.
+   In a collection: hold, then move the finger to drag the fic to a new place instead (let go without moving: the note).
+   The collection keeps its name; only the order changes. */
+let drag = null, held = null, swallowClick = false;
+main.addEventListener('pointerdown', e => {
+  if (e.button > 0 || e.target.closest('a, button, select, input, textarea, .tag')) return;
+  const card = e.target.closest('.blurb[data-id]'); if (!card) return;
+  const inGroup = location.hash.startsWith('#g/'), x0 = e.clientX, y0 = e.clientY;
+  const h = held = { card, x0, y0, armed: false, inGroup };
+  h.t = setTimeout(() => {
+    if (held !== h) return;
+    h.armed = true; navigator.vibrate?.(20); swallowClick = true;
+    if (!inGroup) { held = null; actions.myEdit(card.dataset.id, true); }   // not in a collection: the note opens right away
+  }, 450);
+});
+function heldMove(x, y) {
+  const h = held; if (!h) return false;
+  const far = Math.hypot(x - h.x0, y - h.y0) > 10;
+  if (!h.armed) { if (far) { clearTimeout(h.t); held = null; } return false; }   // moved before the hold: just scrolling
+  if (h.inGroup && far && !drag) {   // held, then moved: start dragging
+    held = null;
+    drag = { card: h.card, y0: h.y0, sy: scrollY, ids: groupById(location.hash.slice(3)).ids };
+    h.card.classList.add('drag'); document.body.classList.add('dragging');
+  }
+  return true;
+}
+function heldUp() {
+  const h = held; held = null; if (!h) return;
+  clearTimeout(h.t);
+  if (h.armed && h.inGroup) actions.myEdit(h.card.dataset.id, true);   // held and let go without moving: the note
+}
+main.addEventListener('click', e => { if (swallowClick) { swallowClick = false; if (e.target.closest('.blurb')) { e.preventDefault(); e.stopPropagation(); } } }, true);
+document.addEventListener('pointerdown', () => { swallowClick = false; }, true);
+main.addEventListener('contextmenu', e => { if (e.target.closest('.blurb')) e.preventDefault(); });
+function dragTo(cy) {
+  const { card } = drag;
+  if (cy < 70) scrollBy(0, -12); else if (cy > innerHeight - 70) scrollBy(0, 12);   // near the edge: scroll along
+  const list = [...card.parentNode.children], i = list.indexOf(card), next = list[i + 1], prev = list[i - 1];
+  const mid = el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+  card.style.transform = '';
+  if (next && cy > mid(next)) { next.after(card); drag.y0 += next.offsetHeight + 14; }
+  else if (prev && cy < mid(prev)) { prev.before(card); drag.y0 -= prev.offsetHeight + 14; }
+  card.style.transform = `translateY(${cy + scrollY - drag.sy - drag.y0}px)`;
+}
+// touch: the page must not scroll while a card is held (so this listener can't be passive)
+addEventListener('touchmove', e => {
+  const p = e.touches[0];
+  if (held?.armed) e.preventDefault();   // a held card: the page doesn't scroll while deciding note or drag
+  if (heldMove(p.clientX, p.clientY) && !drag) return;
+  if (drag) { e.preventDefault(); dragTo(p.clientY); }
+}, { passive: false });
+addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; heldMove(e.clientX, e.clientY); if (drag) dragTo(e.clientY); });
+const endDrag = async () => {
+  if (!drag) return;
+  const { card, ids } = drag; drag = null;
+  card.classList.remove('drag'); card.style.transform = ''; document.body.classList.remove('dragging');
+  const order = [...card.parentNode.children].map(li => li.dataset.id);
+  const before = ids.join(); ids.splice(0, ids.length, ...order, ...ids.filter(x => !order.includes(x)));
+  if (ids.join() !== before) { await saveGroups(); toast('Order saved'); }
+  route();
+};
+addEventListener('pointerup', () => { heldUp(); endDrag(); }); addEventListener('touchend', () => { heldUp(); endDrag(); }); addEventListener('touchcancel', () => { const h = held; held = null; if (h) clearTimeout(h.t); endDrag(); });
+
 function showGroup(id) {
   const g = groupById(id);
   if (!g) return location.hash = 'groups';
@@ -2174,6 +2472,7 @@ function showGroup(id) {
       <li><button data-do="renameGroup" data-arg="${id}">Rename</button></li>
       <li><button data-do="deleteGroup" data-arg="${id}">Delete Collection</button></li>
     </ul>
+    ${works.length > 1 ? '<p class="muted center" style="margin:-6px 0 12px;padding:0;font-size:.85rem">Hold a fic (not its title) and drag it to change the order.</p>' : ''}
     <div id="out"><ol class="works">${works.map((m, i) => blurb(m, `<div class="gctl">
       <button class="pos" data-do="placeInGroup" data-arg="${id},${m.id}">Place ${i + 1}</button>
       <button data-do="moveInGroup" data-arg="${id},${m.id},-1" ${i ? '' : 'disabled'}>↑</button>
