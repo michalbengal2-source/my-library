@@ -56,7 +56,8 @@
   #hmedals { flex:1; display:flex; gap:4px; align-items:center; margin-left:8px; min-width:0; }
   #hmedals img { width:26px; height:26px; flex:none; }
   header .icon { background:none; border:0; color:#fff; font-size:1.6rem; padding:0 8px; }
-  header .moon { display:flex; align-items:center; padding:0 2px; position:relative; top:-.75px; }   /* on the same line as ⚙ */
+  header .moon, header .gear { display:flex; align-items:center; padding:0 6px; }   /* moon and ⚙ are both 20px drawings, so they always sit on one line, same size */
+  header .gear svg path { stroke:currentColor; }
   html.dark header .moon path { fill:currentColor; }   /* the moon is full while dark mode is on */
   header { transition: transform .25s; }
   body.hide-bar header { transform: translateY(-100%); }   /* bar slides away while scrolling down a chapter */
@@ -451,7 +452,7 @@
   /* tip: the moon turns dark mode on */
   .d8 .hd { position:absolute; left:0; right:0; top:0; height:16px; background:var(--red); display:flex; justify-content:flex-end; align-items:center; gap:4px; padding:0 5px; }
   .d8 .hd .g { color:#fff; font:8px/9px sans-serif; height:9px; }
-  .d8 .hd svg { display:block; transform:translateY(-.22px); }   /* moon level with ⚙ */
+  .d8 .hd svg { display:block; }
   .d8 .hd path { animation:tipMoon 6s infinite; }
   @keyframes tipMoon { 0%, 44.9% { fill:none; } 45%, 94.9% { fill:#fff; } 95%, 100% { fill:none; } }   /* full moon while dark, like the real one */
   .d8 .pg { position:absolute; left:0; right:0; top:16px; bottom:0; padding:6px 0; animation:tipDark 6s infinite; }
@@ -570,8 +571,8 @@
 <body>
 <header>
   <a class="brand" href="#">My Archive</a><span id="hmedals"></span>
-  <button class="icon moon" data-do="night" aria-label="Dark mode"><svg viewBox="0 0 24 24" width="21.5" height="21.5"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
-  <button class="icon" data-do="go" data-arg="settings" aria-label="Settings">⚙</button>
+  <button class="icon moon" data-do="night" aria-label="Dark mode"><svg viewBox="1.8 2.8 19.4 19.4" width="20" height="20"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+  <button class="icon gear" data-do="go" data-arg="settings" aria-label="Settings"><svg viewBox="0.9 0.9 22.2 22.2" width="20" height="20"><path d="M9.92 4.48 L10.35 1.93 L13.65 1.93 L14.08 4.48 L15.84 5.21 L17.95 3.72 L20.28 6.05 L18.79 8.16 L19.52 9.92 L22.07 10.35 L22.07 13.65 L19.52 14.08 L18.79 15.84 L20.28 17.95 L17.95 20.28 L15.84 18.79 L14.08 19.52 L13.65 22.07 L10.35 22.07 L9.92 19.52 L8.16 18.79 L6.05 20.28 L3.72 17.95 L5.21 15.84 L4.48 14.08 L1.93 13.65 L1.93 10.35 L4.48 9.92 L5.21 8.16 L3.72 6.05 L6.05 3.72 L8.16 5.21 Z M15 12 A3 3 0 1 0 9 12 A3 3 0 1 0 15 12 Z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button>
   <button class="icon" data-do="lock" aria-label="Lock">🔒</button>
   <nav class="tabs">
     <button class="hbtn" data-do="add">+ Add</button>
@@ -650,7 +651,7 @@
   <div class="tip" data-v="1.0.38"><div class="demo d7"><div class="mc a"><i class="t"></i><i></i></div><div class="mc b"><i class="t"></i><i></i></div><div class="mc c"><i class="t"></i><i></i></div>
       <span class="hold"></span><span class="tap"></span><div class="sb"><em>Mark as read</em></div></div>
     <div><b>Mark several as read</b>In Not read yet, hold a fic to start choosing, then tap more fics. Mark them all as read at once.</div></div>
-  <div class="tip" data-v="1.0.39"><div class="demo d8"><div class="hd"><svg viewBox="0 0 24 24" width="7.5" height="7.5"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="#fff" stroke-width="2.4"/></svg><span class="g">⚙</span></div>
+  <div class="tip" data-v="1.0.39"><div class="demo d8"><div class="hd"><svg viewBox="1.8 2.8 19.4 19.4" width="7.5" height="7.5"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="#fff" stroke-width="2.4"/></svg><svg viewBox="0.9 0.9 22.2 22.2" width="7.5" height="7.5"><path d="M9.92 4.48 L10.35 1.93 L13.65 1.93 L14.08 4.48 L15.84 5.21 L17.95 3.72 L20.28 6.05 L18.79 8.16 L19.52 9.92 L22.07 10.35 L22.07 13.65 L19.52 14.08 L18.79 15.84 L20.28 17.95 L17.95 20.28 L15.84 18.79 L14.08 19.52 L13.65 22.07 L10.35 22.07 L9.92 19.52 L8.16 18.79 L6.05 20.28 L3.72 17.95 L5.21 15.84 L4.48 14.08 L1.93 13.65 L1.93 10.35 L4.48 9.92 L5.21 8.16 L3.72 6.05 L6.05 3.72 L8.16 5.21 Z M15 12 A3 3 0 1 0 9 12 A3 3 0 1 0 15 12 Z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg></div>
       <div class="pg"><i class="t"></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i><i></i></div><span class="tap"></span></div>
     <div><b>Dark mode</b>Tap the moon next to ⚙ to read in the dark, and tap it again to go back.</div></div>
   <div class="tip" data-v="1.0.40"><div class="demo d9"><div class="mc"><i class="t"></i><i></i><div class="tg"><span class="w">Fluff</span><span class="w gone">Angst</span><span class="w nw">Hurt/Comfort</span></div><i></i></div></div>
