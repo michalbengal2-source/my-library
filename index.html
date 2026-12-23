@@ -2313,7 +2313,7 @@ function chooseMode() {
 const SLOTS = 12;
 function showMedals() {
   document.title = 'Medals';
-  const order = { open: 0, soon: 1, closed: 2 }, list = [...MEDALS].sort((a, b) =>
+  const order = { open: 0, soon: 1, closed: 2 }, list = MEDALS.filter(md => medalState(md) !== 'closed' || earned(md.id)).sort((a, b) =>   // a missed medal is gone, not shown grey
     (a.from ? 0 : 1) - (b.from ? 0 : 1) || order[medalState(a)] - order[medalState(b)] || (b.from || '').localeCompare(a.from || ''));
   const cells = list.map(md => {
     const st = medalState(md), mine = earned(md.id);
