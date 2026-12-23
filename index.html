@@ -15,10 +15,25 @@
   :root { --red:#900; --ink:#2a2a2a; --muted:#777; --line:#ddd; --fs:12px; --ls:12px;
           --sans:"Lucida Grande","Lucida Sans Unicode","GNU Unifont",Verdana,Helvetica,sans-serif; --serif:Georgia,serif; }
   /* dark mode: the whole page is turned dark in one go; pictures are turned back so they keep their real colours */
-  html.dark, html.dark dialog, html.dark #toast { filter:invert(1) hue-rotate(180deg) contrast(.82); }   /* dark grey, not pure black */
+  html.dark main, html.dark dialog, html.dark #toast, html.dark #selbar { filter:invert(1) hue-rotate(180deg) contrast(.82); }   /* dark grey, not pure black. The red bars and the highlight bar are left out, so their colours stay exact */
   html.dark img, html.dark video, html.dark .pic, html.dark .thumb, html.dark [style*="url("],
-  html.dark header, html.dark #tabbar, html.dark button.primary, html.dark .set .seg button.on, html.dark .req { filter:contrast(1.22) invert(1) hue-rotate(180deg); }   /* the red bar, red buttons and AO3's coloured squares stay as they are */
-  html.dark body { background:#f2f2f2; }
+  html.dark mark.hlm, html.dark button.primary, html.dark .set .seg button.on, html.dark .req { filter:contrast(1.22) invert(1) hue-rotate(180deg); }   /* the red bar, red buttons and AO3's coloured squares stay as they are */
+  html.dark header img { filter:none; }   /* medals next to My Archive keep their colours */
+  /* the Medals page and the medal windows are drawn dark by hand, so medals keep their exact colours */
+  html.dark main:has(.mgrid), html.dark #mddlg, html.dark #mvdlg, html.dark main:has(.mgrid) img, html.dark #mddlg img, html.dark #mvdlg img { filter:none; }
+  html.dark .mgrid .locked img, html.dark #mddlg .medalcard.locked .medal { filter:grayscale(1); }
+  html.dark main:has(.mgrid) { color:#ddd; }
+  html.dark main:has(.mgrid) .muted { color:#999; }
+  html.dark .mgrid .empty { border-color:#444; color:#555; }
+  html.dark #mddlg, html.dark #mvdlg { background:#2b2b2b; color:#ddd; }
+  html.dark #mddlg h3, html.dark #mvdlg h3, html.dark #mddlg .mwhen.open, html.dark #mddlg .link { color:#e57373; }
+  html.dark #mddlg .mwhen, html.dark #mddlg .muted, html.dark #mvdlg .center { color:#aaa; }
+  html.dark #mddlg .medalbtn:not(.primary) { background:#3a3a3a; border-color:#555; color:#eee; box-shadow:none; }
+  html.dark #mddlg menu button:not(.primary), html.dark #mvdlg menu button:not(.primary) { background:none; border-color:#e57373; color:#e57373; }
+  html.dark body { background:#222; }   /* the same grey the dark page has */
+  html.dark #hlbar { background:#2b2b2b; box-shadow:0 3px 12px #000a; }
+  html.dark #hlbar .rowc .pen { border-left-color:#444; }
+  html.dark #hlbar .sd { color:#666; }
   html.dark .wtools > :not(select), html.dark .wtools .pair > * { background:#b0b0b0; border-color:#999; color:#000; box-shadow:none; }   /* reading buttons: lighter grey in dark mode */
   html.dark .wtools select { background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23333' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right .45em center, #b0b0b0; border-color:#999; color:#000; box-shadow:none; }
   * { box-sizing: border-box; }
@@ -40,7 +55,7 @@
   #hmedals { flex:1; display:flex; gap:4px; align-items:center; margin-left:8px; min-width:0; }
   #hmedals img { width:26px; height:26px; flex:none; }
   header .icon { background:none; border:0; color:#fff; font-size:1.6rem; padding:0 8px; }
-  header .moon { display:flex; align-items:center; padding:0 2px; position:relative; top:-2.75px; }   /* on the same line as ⚙ */
+  header .moon { display:flex; align-items:center; padding:0 2px; position:relative; top:-.75px; }   /* on the same line as ⚙ */
   html.dark header .moon path { fill:currentColor; }   /* the moon is full while dark mode is on */
   header { transition: transform .25s; }
   body.hide-bar header { transform: translateY(-100%); }   /* bar slides away while scrolling down a chapter */
@@ -554,7 +569,7 @@
 <body>
 <header>
   <a class="brand" href="#">My Archive</a><span id="hmedals"></span>
-  <button class="icon moon" data-do="night" aria-label="Dark mode"><svg viewBox="0 0 24 24" width="19" height="19"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+  <button class="icon moon" data-do="night" aria-label="Dark mode"><svg viewBox="0 0 24 24" width="21.5" height="21.5"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
   <button class="icon" data-do="go" data-arg="settings" aria-label="Settings">⚙</button>
   <button class="icon" data-do="lock" aria-label="Lock">🔒</button>
   <nav class="tabs">
@@ -678,7 +693,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = '1.0.40';   // shown in Settings and on the print screen, to check which version is running
+const APP_VERSION = '1.0.41';   // shown in Settings and on the print screen, to check which version is running
 const $ = (s, r = document) => r.querySelector(s);
 const main = $('#main'), enc = new TextEncoder(), dec = new TextDecoder();
 let noPw = false, key = null, index = [], groups = [], cache = {}, covers = {}, hiddenAt = 0;
@@ -2279,6 +2294,7 @@ $('#picdlg').addEventListener('click', () => $('#picdlg').close());
 
 /* What changed in each version (⚙ Settings → What's new) */
 const CHANGES = [
+  ['1.0.41', ['Dark mode: the red bars, medals and highlight colours keep their real colours', 'The moon and ⚙ sit on the same line']],
   ['1.0.40', ['A Christmas medal: claim it in Medals from 25 to 31 December', 'A Novy God medal: claim it in Medals on 31 December and 1 January', 'Updating a fic keeps your tags, notes and highlights', 'Tags you deleted stay deleted when you update a fic', 'Tags that are new after an update are yellow for a day', 'Changed your mind before deleting? Tap ✕ on a tag in the list to keep it']],
   ['1.0.39', ['Dark mode: tap the moon next to ⚙, and tap it again to go back']],
   ['1.0.38', ['Hold a fic\'s card to choose Edit card or Add note', 'Edit card: delete any of a fic\'s own tags from that fic (it stops showing under that tag\'s filter)', 'Not read yet: hold a fic to start choosing several, then mark them all as read at once', 'Highlights: tap one to see its note (in quotes, joined to the line); colours change only in Edit', '✕ to close the small windows without changing anything', 'A clearer "Add picture or GIF" button instead of the paperclip']],
