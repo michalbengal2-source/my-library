@@ -15,22 +15,29 @@
   :root { --red:#900; --ink:#2a2a2a; --muted:#777; --line:#ddd; --fs:12px; --ls:12px;
           --sans:"Lucida Grande","Lucida Sans Unicode","GNU Unifont",Verdana,Helvetica,sans-serif; --serif:Georgia,serif; }
   /* dark mode: the whole page is turned dark in one go; pictures are turned back so they keep their real colours */
-  html.dark main > :not(#scrim), html.dark dialog, html.dark #toast, html.dark #selbar { filter:invert(1) hue-rotate(180deg) contrast(.82); }   /* dark grey, not pure black. The red bars and the highlight bar are left out, so their colours stay exact */
+  html.dark main > :not(#scrim), html.dark dialog, html.dark #selbar { filter:invert(1) hue-rotate(180deg) contrast(.82); }   /* dark grey, not pure black. The red bars and the highlight bar are left out, so their colours stay exact */
   html.dark img, html.dark video, html.dark .pic, html.dark .thumb, html.dark [style*="url("],
-  html.dark mark.hlm, html.dark button.primary, html.dark .set .seg button.on, html.dark .req { filter:contrast(1.22) invert(1) hue-rotate(180deg); }   /* the red bar, red buttons and AO3's coloured squares stay as they are */
+  html.dark mark.hlm, html.dark button.primary, html.dark .set .seg button.on { filter:contrast(1.22) invert(1) hue-rotate(180deg); }   /* the red bar, red buttons and AO3's coloured squares stay as they are */
   html.dark header, html.dark #tabbar { background:#6f3738; }   /* the red bars, darker for the night (same colour as the phone's own bars) */
   html.dark header img { filter:none; }   /* medals next to My Archive keep their colours */
-  /* the Medals page and the medal windows are drawn dark by hand, so medals keep their exact colours */
-  html.dark main:has(.mgrid) > *, html.dark #mddlg, html.dark #mvdlg, html.dark main:has(.mgrid) img, html.dark #mddlg img, html.dark #mvdlg img { filter:none; }
-  html.dark .mgrid .locked img, html.dark #mddlg .medalcard.locked .medal { filter:grayscale(1); }
-  html.dark main:has(.mgrid) { color:#ddd; }
-  html.dark main:has(.mgrid) .muted { color:#999; }
-  html.dark .mgrid .empty { border-color:#444; color:#555; }
-  html.dark #mddlg, html.dark #mvdlg { background:#2b2b2b; color:#ddd; }
-  html.dark #mddlg h3, html.dark #mvdlg h3, html.dark #mddlg .mwhen.open, html.dark #mddlg .link { color:#e57373; }
-  html.dark #mddlg .mwhen, html.dark #mddlg .muted, html.dark #mvdlg .center { color:#aaa; }
-  html.dark #mddlg .medalbtn:not(.primary) { background:#3a3a3a; border-color:#555; color:#eee; box-shadow:none; }
+  /* the medal windows are drawn dark by hand; medals are a little dimmer at night */
+  html.dark #mgdlg, html.dark #mddlg, html.dark #mvdlg { filter:none; background:#2b2b2b; color:#e6e0d6; }
+  html.dark #mgdlg img, html.dark #mddlg img, html.dark #mvdlg img, html.dark header img { filter:brightness(.78) saturate(.75); }
+  html.dark #mgdlg .locked img, html.dark #mddlg .medalcard.locked .medal { filter:grayscale(1) brightness(.6); }
+  html.dark #mgdlg .muted, html.dark #mddlg .mwhen, html.dark #mddlg .muted, html.dark #mvdlg .center { color:#9a958d; }
+  html.dark #mgdlg .empty { border-color:#444; color:#555; }
+  html.dark #mgdlg h3, html.dark #mddlg h3, html.dark #mvdlg h3, html.dark #mddlg .mwhen.open, html.dark #mddlg .link { color:#e57373; }
+  html.dark #mddlg .medalbtn:not(.primary) { background:#3a3a3a; border-color:#555; color:#e6e0d6; box-shadow:none; }
   html.dark #mddlg menu button:not(.primary), html.dark #mvdlg menu button:not(.primary) { background:none; border-color:#e57373; color:#e57373; }
+  html.dark #mgdlg .dx { color:#9a958d; }
+  /* softer at night: off-white instead of bright white, AO3's squares and the little messages dimmer */
+  html.dark header, html.dark .tabs button.on { color:#e6e0d6; }
+  html.dark header .brand, html.dark header .icon { color:#e6e0d6; }
+  html.dark .tabs button { color:#e6e0d6a0; }
+  html.dark .tabs button.on { border-bottom-color:#e6e0d6; }
+  html.dark header .moon path { stroke:currentColor; }
+  html.dark .req { filter:brightness(.72) saturate(.8) contrast(1.22) invert(1) hue-rotate(180deg); }
+  html.dark #toast { filter:none; background:#3a3a3a; color:#e6e0d6; }
   html.dark body { background:#222; }   /* the same grey the dark page has */
   html.dark #hlbar { background:#2b2b2b; box-shadow:0 3px 12px #000a; }
   html.dark #hlbar .rowc .pen { border-left-color:#444; }
@@ -546,6 +553,12 @@
   .mgrid .empty { border:2px dashed #ddd; color:#ccc; font:bold calc(var(--s) * .35) var(--serif); }
   .mgrid .new::after { content:''; position:absolute; top:4%; right:4%; width:18%; height:18%; border-radius:50%; background:#ffd34d; border:2px solid #fff; }
   .mgrid .top::before { content:'★'; position:absolute; bottom:-2%; right:0; color:#990000; font-size:calc(var(--s) * .22); text-shadow:0 0 3px #fff; }
+  #mgdlg { max-height:72vh; overflow-y:auto; }   /* scrolls once there are more medals */
+  #mgdlg h3 { text-align:left; margin-bottom:4px; }
+  #mgdlg .muted { margin:0 0 12px; font-size:.85rem; }
+  #mgdlg .mgrid { grid-template-columns:repeat(3, 1fr); gap:8px; }
+  #mgdlg .mgrid button { width:100%; height:auto; aspect-ratio:1; }
+  #mgdlg .mgrid .empty { font-size:1.8rem; }
   #mddlg .medalcard { border:0; padding:0; }
   #mddlg .medal { width:min(55vw, 200px); }
   #mddlg .mvrow .medal { width:31%; }
@@ -580,7 +593,7 @@
     <button data-do="go" data-arg="shelf" data-tab="shelf">Bookshelf</button>
     <button data-do="go" data-arg="groups" data-tab="groups">Collections</button>
     <button data-do="go" data-arg="unread" data-tab="unread">Unread</button>
-    <button data-do="go" data-arg="medals" data-tab="medals">Medals</button>
+    <button data-do="medals" data-tab="medals">Medals</button>
     <button class="hbtn" id="menu" aria-label="Sort and filter">☰</button>
   </nav>
 </header>
@@ -608,6 +621,9 @@
   <input id="pdlg-n" class="numbox" inputmode="numeric" autocomplete="off">
   <p id="pdlg-err" class="rerr"></p>
   <menu><button value="">Cancel</button><button value="ok" class="primary">Move</button></menu>
+</form></dialog>
+<dialog id="mgdlg" class="soft"><form method="dialog"><button class="dx" value="" aria-label="Close">✕</button>
+  <h3>Medals</h3><p class="muted">Tap a medal to see it. ★ = shown next to My Archive.</p><div class="mgrid" id="mgrid2"></div>
 </form></dialog>
 <dialog id="mddlg" class="soft"><form method="dialog">
   <div id="mddlg-c"></div>
@@ -1491,6 +1507,7 @@ const actions = {
     location.hash = v;
   },
   lock: start,
+  medals() { fillMedalCard(); const d = $('#mgdlg'); if (!d.open) d.showModal(); },   // Medals: a card in the middle of the screen
   top: () => scrollTo(0, 0),
   async myTag(id) {
     const m = index.find(x => x.id === id); let added = false;
@@ -1998,7 +2015,7 @@ function route() {
     followChapters(); updatePos(); savePlace();
   });
   savePlace();
-  if (view === 'medals') return showMedals();
+  if (view === 'medals') { location.replace('#'); return actions.medals(); }
   if (view === 'export') return showExport(id);
   if (view === 'settings') return showSettings();
   if (view === 'shelf') showShelf();
@@ -2297,7 +2314,7 @@ $('#picdlg').addEventListener('click', () => $('#picdlg').close());
 
 /* What changed in each version (⚙ Settings → What's new) */
 const CHANGES = [
-  ['1.0.41', ['Dark mode: the red bars, medals and highlight colours keep their real colours', 'The moon and ⚙ sit on the same line']],
+  ['1.0.41', ['Medals open as a card in the middle of the screen, 3 in a row', 'Softer dark mode: darker red bars (the phone\'s bars too), off-white text, dimmer medals and squares', 'Highlight colours keep their real colours in dark mode', 'The moon and ⚙ are the same size, on one line']],
   ['1.0.40', ['A Christmas medal: claim it in Medals from 25 to 31 December', 'A Novy God medal: claim it in Medals on 31 December and 1 January', 'Updating a fic keeps your tags, notes and highlights', 'Tags you deleted stay deleted when you update a fic', 'Tags that are new after an update are yellow for a day', 'Changed your mind before deleting? Tap ✕ on a tag in the list to keep it']],
   ['1.0.39', ['Dark mode: tap the moon next to ⚙, and tap it again to go back']],
   ['1.0.38', ['Hold a fic\'s card to choose Edit card or Add note', 'Edit card: delete any of a fic\'s own tags from that fic (it stops showing under that tag\'s filter)', 'Not read yet: hold a fic to start choosing several, then mark them all as read at once', 'Highlights: tap one to see its note (in quotes, joined to the line); colours change only in Edit', '✕ to close the small windows without changing anything', 'A clearer "Add picture or GIF" button instead of the paperclip']],
@@ -2328,29 +2345,19 @@ function chooseMode() {
   };
   d.showModal();
 }
-/* Medals page: one screen, no scrolling. Room for 12 medals of the same size; past 12, all of them get smaller to fit */
+/* Medals card: 3 in a row, scrolls when there are more */
 const SLOTS = 12;
-function showMedals() {
-  document.title = 'Medals';
-  const order = { open: 0, soon: 1, closed: 2 }, list = MEDALS.filter(md => medalState(md) !== 'closed' || earned(md.id)).sort((a, b) =>   // a missed medal is gone, not shown grey
+function medalCells() {
+  const order = { open: 0, soon: 1, closed: 2 }, list = MEDALS.filter(md => medalState(md) !== 'closed' || earned(md.id)).sort((a, b) =>
     (a.from ? 0 : 1) - (b.from ? 0 : 1) || order[medalState(a)] - order[medalState(b)] || (b.from || '').localeCompare(a.from || ''));
   const cells = list.map(md => {
     const st = medalState(md), mine = earned(md.id);
-    return `<button data-medal="${md.id}" class="${st !== 'open' && !mine ? 'locked' : ''} ${st === 'open' && md.from && !mine ? 'new' : ''} ${topIds().includes(md.id) ? 'top' : ''}"><img src="${medalPic(md)}" alt="${esc(md.title)}"></button>`;
+    return `<button type="button" data-medal="${md.id}" class="${st !== 'open' && !mine ? 'locked' : ''} ${st === 'open' && md.from && !mine ? 'new' : ''} ${topIds().includes(md.id) ? 'top' : ''}"><img src="${medalPic(md)}" alt="${esc(md.title)}"></button>`;
   });
-  while (cells.length < SLOTS) cells.push('<button class="empty" disabled>?</button>');
-  main.innerHTML = `<h2 class="heading">Medals</h2><p class="muted">Tap a medal to see it. ★ = shown next to My Archive (up to ${TOP_MAX}).</p><div class="mgrid" id="mgrid">${cells.join('')}</div>`;
-  fitMedals();
+  while (cells.length < SLOTS || cells.length % 3) cells.push('<button type="button" class="empty" disabled>?</button>');
+  return cells.join('');
 }
-function fitMedals() {   // the biggest equal size that fits every medal on the screen
-  const g = $('#mgrid'); if (!g) return;
-  const n = g.children.length, gap = 10, W = main.clientWidth;
-  const H = innerHeight - g.getBoundingClientRect().top - ($('#tabbar').hidden ? 0 : $('#tabbar').offsetHeight) - 16;
-  let best = 0, cols = 1;
-  for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), sz = Math.min((W - gap * (c - 1)) / c, (H - gap * (r - 1)) / r); if (sz > best) { best = sz; cols = c; } }
-  g.style.cssText = `--s:${Math.floor(best)}px; --g:${gap}px; grid-template-columns:repeat(${cols}, var(--s))`;
-}
-addEventListener('resize', fitMedals);
+function fillMedalCard() { const g = $('#mgrid2'); if (g) g.innerHTML = medalCells(); }
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-medal]'); if (b) openMedal(b.dataset.medal); });
 function openMedal(id) {
   const md = MEDALS.find(x => x.id === id), d = $('#mddlg'); d.dataset.id = id;
@@ -2363,6 +2370,7 @@ const refreshMedal = () => { const d = $('#mddlg'); if (d.open) openMedal(d.data
 const TOP_MAX = 5;
 const topIds = () => { try { return JSON.parse(pref('medalTop') || '[]').filter(owns); } catch { return []; } };
 function drawTopMedals() {
+  if ($('#mgdlg')?.open) fillMedalCard();
   $('#hmedals').innerHTML = topIds().map(id => { const md = MEDALS.find(x => x.id === id); return md ? `<img src="${medalPic(md)}" alt="${esc(md.title)}">` : ''; }).join('');
 }
 const INTRO = [
@@ -2965,7 +2973,7 @@ function showSettings() {
     <h2>Medals</h2>
     <div class="card medalset">
       ${hasMedal() ? `<div class="mrow">${medalImg()}</div>` : '<p class="note">No medals yet. Medals you claim show in Sort and Filter and here.</p>'}
-      <div class="row center"><button class="medalbtn" data-do="go" data-arg="medals">See all medals</button></div>
+      <div class="row center"><button class="medalbtn" data-do="medals">See all medals</button></div>
     </div>
 
     <h2>About</h2>
