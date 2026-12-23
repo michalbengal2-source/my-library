@@ -473,6 +473,8 @@ public class MainActivity extends Activity {
                     int c = Color.parseColor(color);
                     boolean light = Color.red(c) + Color.green(c) + Color.blue(c) > 600;
                     root.setBackgroundColor(c);
+                    getWindow().setStatusBarColor(c);       // older Android paints its bars itself: give them the same colour
+                    getWindow().setNavigationBarColor(c);
                     bars.setAppearanceLightStatusBars(light);
                     bars.setAppearanceLightNavigationBars(light);
                 } catch (Exception ignored) { }
