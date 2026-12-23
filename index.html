@@ -15,12 +15,13 @@
   :root { --red:#900; --ink:#2a2a2a; --muted:#777; --line:#ddd; --fs:12px; --ls:12px;
           --sans:"Lucida Grande","Lucida Sans Unicode","GNU Unifont",Verdana,Helvetica,sans-serif; --serif:Georgia,serif; }
   /* dark mode: the whole page is turned dark in one go; pictures are turned back so they keep their real colours */
-  html.dark main, html.dark dialog, html.dark #toast, html.dark #selbar { filter:invert(1) hue-rotate(180deg) contrast(.82); }   /* dark grey, not pure black. The red bars and the highlight bar are left out, so their colours stay exact */
+  html.dark main > :not(#scrim), html.dark dialog, html.dark #toast, html.dark #selbar { filter:invert(1) hue-rotate(180deg) contrast(.82); }   /* dark grey, not pure black. The red bars and the highlight bar are left out, so their colours stay exact */
   html.dark img, html.dark video, html.dark .pic, html.dark .thumb, html.dark [style*="url("],
   html.dark mark.hlm, html.dark button.primary, html.dark .set .seg button.on, html.dark .req { filter:contrast(1.22) invert(1) hue-rotate(180deg); }   /* the red bar, red buttons and AO3's coloured squares stay as they are */
+  html.dark header, html.dark #tabbar { background:#6f3738; }   /* the red bars, darker for the night (same colour as the phone's own bars) */
   html.dark header img { filter:none; }   /* medals next to My Archive keep their colours */
   /* the Medals page and the medal windows are drawn dark by hand, so medals keep their exact colours */
-  html.dark main:has(.mgrid), html.dark #mddlg, html.dark #mvdlg, html.dark main:has(.mgrid) img, html.dark #mddlg img, html.dark #mvdlg img { filter:none; }
+  html.dark main:has(.mgrid) > *, html.dark #mddlg, html.dark #mvdlg, html.dark main:has(.mgrid) img, html.dark #mddlg img, html.dark #mvdlg img { filter:none; }
   html.dark .mgrid .locked img, html.dark #mddlg .medalcard.locked .medal { filter:grayscale(1); }
   html.dark main:has(.mgrid) { color:#ddd; }
   html.dark main:has(.mgrid) .muted { color:#999; }
@@ -693,6 +694,7 @@
 
 <script>
 "use strict";
+const barColor = () => { const w = location.hash.startsWith('#w/'); return pref('look') === 'dark' ? (w ? '#222222' : '#6f3738') : (w ? '#ffffff' : '#990000'); };   // the phone's bars match the app's bars
 const APP_VERSION = '1.0.41';   // shown in Settings and on the print screen, to check which version is running
 const $ = (s, r = document) => r.querySelector(s);
 const main = $('#main'), enc = new TextEncoder(), dec = new TextDecoder();
@@ -743,7 +745,7 @@ const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const chName = (c, i) => c.title || 'Chapter ' + (i + 1);
 const fmtDate = d => d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
 const pref = (k, v) => { try { return v === undefined ? localStorage[k] : (localStorage[k] = v); } catch {} };
-const applyLook = () => document.documentElement.classList.toggle('dark', pref('look') === 'dark');   // dark mode: only the moon next to ⚙ turns it on and off
+const applyLook = () => { document.documentElement.classList.toggle('dark', pref('look') === 'dark'); $('meta[name=theme-color]').content = barColor(); window.Native?.setBarColor(barColor()); };   // dark mode: only the moon next to ⚙ turns it on and off
 applyLook();
 function toast(t, ms = 3500) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, ms); }
 
@@ -1981,8 +1983,8 @@ function route() {
   document.body.classList.remove('hide-bar');
   $('#menu').hidden = !(view === '' || view === 'shelf' || view === 'unread');   // sorting and filtering exist only for Works and Bookshelf
   if ($('#menu').hidden) $('#menu').textContent = '☰';
-  $('meta[name=theme-color]').content = view === 'w' ? '#ffffff' : '#990000';
-  window.Native?.setBarColor(view === 'w' ? '#ffffff' : '#990000');
+  $('meta[name=theme-color]').content = barColor();
+  window.Native?.setBarColor(barColor());
   if (view !== 'w' && document.body.classList.contains('full')) { document.body.classList.remove('full'); phoneFull(false); }
   reader = null;   // the fic being left keeps the spot it already saved
   // where to continue: the spot saved when the app closed, or else where you stopped in this fic's last chapter
