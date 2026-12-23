@@ -18,11 +18,7 @@
   html.dark main > :not(#scrim), html.dark dialog, html.dark #selbar, html.dark #hlbar { filter:invert(1) hue-rotate(180deg) contrast(.82); }   /* dark grey, not pure black. The red bars and the highlight bar are left out, so their colours stay exact */
   html.dark img, html.dark video, html.dark .pic, html.dark .thumb, html.dark [style*="url("],
   html.dark button.primary, html.dark .set .seg button.on { filter:contrast(1.22) invert(1) hue-rotate(180deg); }   /* the red bar, red buttons and AO3's coloured squares stay as they are */
-  html.dark header, html.dark #tabbar { background:#6f3738; }
-  html.dark .ftab { background:#5c2c2d; }
-  html.dark .ftab.on { background:#2b2b2b; }
-  html.dark .ftab .tx, html.dark .ftab a { color:#e6e0d6; }
-  html.dark .ftab.on .tx, html.dark .ftab.on a { color:#e57373; }   /* the red bars, darker for the night (same colour as the phone's own bars) */
+  html.dark header, html.dark #tabbar { background:#6f3738; }   /* the red bars, darker for the night (same colour as the phone's own bars) */
   html.dark header img { filter:none; }   /* medals next to My Archive keep their colours */
   /* the medal windows are drawn dark by hand; medals are a little dimmer at night */
   html.dark #mgdlg, html.dark #mddlg, html.dark #mvdlg { filter:none; background:#2b2b2b; color:#e6e0d6; }
@@ -2129,7 +2125,7 @@ const HL_SETS = { Cozy: ['#f2d27a', '#f3b098', '#bcd8a6', '#eab8c8', '#aecfeb'],
   Ocean: ['#a8e6e2', '#9fd3f0', '#b8c6f5', '#c3f0d8', '#8fd0c8'], Forest: ['#cfe0a8', '#a9d1b0', '#e3d3a3', '#d8bfa0', '#b5c99a'],
   Vintage: ['#efe1b8', '#e6c2c2', '#c3d1e3', '#d8cbe3', '#d9c7a8'] }, HL_NAMES = Object.keys(HL_SETS);
 const defSet = () => HL_SETS[pref('hlSet')] ? pref('hlSet') : 'Cozy';
-const ficSet = () => defSet();   // one colour set everywhere: the one picked in Settings (or by swiping the bar)
+const ficSet = m => HL_SETS[m?.hlSet] ? m.hlSet : defSet();
 const hlsOf = m => m?.hls || [];
 const SAMPLE = ['“You’re late,”', 'he said,', 'like it was', 'the best news', 'he’d had all week.'];
 const setRows = (on, doIt) => HL_NAMES.map(n => `<button type="button" class="r${n === on ? ' on' : ''}" data-set="${n}" ${doIt ? `data-do="${doIt}" data-arg="${n}"` : ''}>
@@ -2214,9 +2210,9 @@ hlbar.addEventListener('touchstart', e => e.preventDefault(), { passive: false }
 hlbar.addEventListener('pointerdown', e => { e.preventDefault(); barDown = [e.clientX, e.target.closest('[data-c]')?.dataset.c]; try { hlbar.setPointerCapture(e.pointerId); } catch {} });
 hlbar.addEventListener('pointerup', e => {
   if (!barDown) return; const [x0, c] = barDown, dx = e.clientX - x0; barDown = null;
-  if (Math.abs(dx) > 30) {   // swiped: the next or previous colour set (the same choice as in Settings)
-    const k = HL_NAMES.indexOf(defSet());
-    pref('hlSet', HL_NAMES[(k + (dx < 0 ? 1 : -1) + HL_NAMES.length) % HL_NAMES.length]); drawBar();
+  if (Math.abs(dx) > 30) {   // swiped: the next or previous colour set, kept for this fic
+    const m = reader.m, k = HL_NAMES.indexOf(ficSet(m));
+    m.hlSet = HL_NAMES[(k + (dx < 0 ? 1 : -1) + HL_NAMES.length) % HL_NAMES.length]; saveIndex(); drawBar();
   } else if (c) addHl(c);
 });
 async function hlNative() {   // the phone's "Highlight" next to Copy: highlights, then offers colours and a note
@@ -2315,7 +2311,7 @@ $('#picdlg').addEventListener('click', () => $('#picdlg').close());
 
 /* What changed in each version (⚙ Settings → What's new) */
 const CHANGES = [
-  ['1.0.41', ['Medals open as a card in the middle of the screen, 3 in a row', 'Softer dark mode: darker red bars (the phone\'s bars too), off-white text, dimmer medals and squares', 'Highlight colours: the set you pick in Settings is the one you highlight with', 'The moon and ⚙ are the same size, on one line']],
+  ['1.0.41', ['Medals open as a card in the middle of the screen, 3 in a row', 'Softer dark mode: darker red bars (the phone\'s bars too), off-white text, dimmer medals and squares', 'Highlights in dark mode look like the Settings preview', 'The moon and ⚙ are the same size, on one line']],
   ['1.0.40', ['A Christmas medal: claim it in Medals from 25 to 31 December', 'A Novy God medal: claim it in Medals on 31 December and 1 January', 'Updating a fic keeps your tags, notes and highlights', 'Tags you deleted stay deleted when you update a fic', 'Tags that are new after an update are yellow for a day', 'Changed your mind before deleting? Tap ✕ on a tag in the list to keep it']],
   ['1.0.39', ['Dark mode: tap the moon next to ⚙, and tap it again to go back']],
   ['1.0.38', ['Hold a fic\'s card to choose Edit card or Add note', 'Edit card: delete any of a fic\'s own tags from that fic (it stops showing under that tag\'s filter)', 'Not read yet: hold a fic to start choosing several, then mark them all as read at once', 'Highlights: tap one to see its note (in quotes, joined to the line); colours change only in Edit', '✕ to close the small windows without changing anything', 'A clearer "Add picture or GIF" button instead of the paperclip']],
