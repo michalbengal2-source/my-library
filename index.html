@@ -371,6 +371,7 @@
   #tabbar::-webkit-scrollbar { display:none; }
   #tabbar[hidden], body.full #tabbar { display:none; }   /* full screen hides the tabs too */
   body.hastabs:not(.full) main { padding-bottom:56px; }
+  body.hastabs:not(.full) .drawer { padding-bottom:72px; }   /* the end of Sort and filter (the medals) scrolls up above the tabs */
   .ftab { flex:none; display:flex; align-items:center; background:#7a0000; border-radius:12px 12px 0 0; max-width:44vw; }
   .ftab.on { background:#fff; }
   .ftab .tx { border:0; background:none; color:#ffffffbf; padding:9px 3px 9px 10px; min-width:0; font-size:.85rem; line-height:1; box-shadow:none; }
@@ -2404,7 +2405,7 @@ $('#picdlg').addEventListener('click', () => $('#picdlg').close());
 
 /* What changed in each version (⚙ Settings → What's new) */
 const CHANGES = [
-  ['1.0.43', ['The Vault mode switch moves smoothly: locked on the left, it opens to the right', 'The switch shows the app\'s own safe when it\'s locked', 'After your first move to the vault, a short walkthrough of Vault mode on the real screen']],
+  ['1.0.43', ['With fics open as tabs, the medals at the bottom of ☰ are no longer hidden behind them', 'The Vault mode switch moves smoothly: locked on the left, it opens to the right', 'The switch shows the app\'s own safe when it\'s locked', 'After your first move to the vault, a short walkthrough of Vault mode on the real screen']],
   ['1.0.42', ['Your vault: hold a fic\'s card and choose Move to vault to hide it behind a 4-digit code or a pattern', 'Tap the safe at the top to open your vault', 'Vault mode in ☰: turn it off with your code to see vault fics with the rest, until you close the app', 'Sorting or filtering takes you back to the top of the list']],
   ['1.0.41', ['Medals open as a card in the middle of the screen, 3 in a row', 'Softer dark mode: darker red bars (the phone\'s bars too), off-white text, dimmer medals and squares', 'Highlights in dark mode look like the Settings preview', 'The moon and ⚙ are the same size, on one line']],
   ['1.0.40', ['A Christmas medal: claim it in Medals from 25 to 31 December', 'Updating a fic keeps your tags, notes and highlights', 'Tags you deleted stay deleted when you update a fic', 'Tags that are new after an update are yellow for a day', 'Changed your mind before deleting? Tap ✕ on a tag in the list to keep it']],
