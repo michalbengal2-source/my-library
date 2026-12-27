@@ -2084,6 +2084,7 @@ function route() {
   if (view !== 'w' || id !== hold?.id) hold = null;
   drawTabs(); hlbar.hidden = true;
   if (vpick && !['', 'shelf', 'unread', 'vault', 'g', 's', 'a'].includes(view)) vpick = null;
+  if (view !== 'vault' && view !== 'w') vaultIn = false;   // leaving the vault locks it: the safe asks for the code again
   drawVbar(); $('header .vaultic').classList.toggle('open', vaultIn);
   document.body.classList.toggle('hlhide', pref('hlHide') === '1');
   if (view !== 'w' && index.length && newTips().length) setTimeout(showTips, 700);   // what's new, once per update
@@ -2407,7 +2408,7 @@ $('#picdlg').addEventListener('click', () => $('#picdlg').close());
 
 /* What changed in each version (⚙ Settings → What's new) */
 const CHANGES = [
-  ['1.0.43', ['With fics open as tabs, the medals at the bottom of ☰ are no longer hidden behind them', 'The Vault mode switch moves smoothly: locked on the left, it opens to the right', 'The switch shows the app\'s own safe when it\'s locked', 'After your first move to the vault, a short walkthrough of Vault mode on the real screen', 'Fics from your vault have a small safe at the bottom of their card']],
+  ['1.0.43', ['With fics open as tabs, the medals at the bottom of ☰ are no longer hidden behind them', 'The Vault mode switch moves smoothly: locked on the left, it opens to the right', 'The switch shows the app\'s own safe when it\'s locked', 'After your first move to the vault, a short walkthrough of Vault mode on the real screen', 'Fics from your vault have a small safe at the bottom of their card', 'Fixed: leaving the vault locks it, so the safe asks for your code again']],
   ['1.0.42', ['Your vault: hold a fic\'s card and choose Move to vault to hide it behind a 4-digit code or a pattern', 'Tap the safe at the top to open your vault', 'Vault mode in ☰: turn it off with your code to see vault fics with the rest, until you close the app', 'Sorting or filtering takes you back to the top of the list']],
   ['1.0.41', ['Medals open as a card in the middle of the screen, 3 in a row', 'Softer dark mode: darker red bars (the phone\'s bars too), off-white text, dimmer medals and squares', 'Highlights in dark mode look like the Settings preview', 'The moon and ⚙ are the same size, on one line']],
   ['1.0.40', ['A Christmas medal: claim it in Medals from 25 to 31 December', 'Updating a fic keeps your tags, notes and highlights', 'Tags you deleted stay deleted when you update a fic', 'Tags that are new after an update are yellow for a day', 'Changed your mind before deleting? Tap ✕ on a tag in the list to keep it']],
@@ -2948,7 +2949,7 @@ const vaultRow = () => !index.some(m => m.vault) ? '' : `<div class="vrow"><span
 async function vaultSwitch(el, draw, rebuild) {
   if (el.busy) return;
   if (!vaultShow && !await unlockVault('Show your vault fics?', `Enter your ${LOCKNAME[(await vaultCfg())?.type] || 'code'}. They'll be hidden again when you close the app.`)) return;
-  vaultShow = !vaultShow; el.busy = true;
+  vaultShow = !vaultShow; el.busy = true; if (!vaultShow) vaultIn = false;
   el.classList.remove('on'); vswAnim(el, vaultShow ? 20 : 0, vaultShow ? 0 : 20);
   el.setAttribute('aria-checked', !vaultShow);
   el.closest('.vrow').querySelector('.vsub').textContent = vaultShow ? 'Showing fics from your vault' : 'Fics in your vault are hidden';
