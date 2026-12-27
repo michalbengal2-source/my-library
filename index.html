@@ -93,7 +93,9 @@
 
   /* AO3 work blurb (list) */
   ol.works { list-style:none; padding:0; margin:0; }
-  .blurb { border:1px solid var(--line); box-shadow:1px 1px 3px #0001; padding:12px 14px; margin-bottom:14px; overflow:hidden; }
+  .blurb { border:1px solid var(--line); box-shadow:1px 1px 3px #0001; padding:12px 14px; margin-bottom:14px; overflow:hidden; position:relative; }
+  .blurb .vbadge { position:absolute; right:8px; bottom:6px; width:18px; height:18px; color:var(--red); opacity:.85; pointer-events:none; }
+  .blurb .vbadge svg { width:18px; height:18px; }
   .blurb.drag { position:relative; z-index:20; box-shadow:0 8px 24px #0005; outline:3px solid var(--red); background:#fff; transition:none; }
   body.dragging, body.dragging * { user-select:none; -webkit-user-select:none; }
   .blurb .hd { display:flex; gap:10px; align-items:flex-start; }
@@ -256,8 +258,8 @@
     box-shadow:0 0 0 1px #b9a8a0, inset 0 1px 2px #5a281e59; }
   .vsw.on { background-position:-1200px 0; }
   #coach { position:fixed; inset:0; z-index:40; pointer-events:none; }
-  #coach .ring { position:fixed; border:3px solid #f2c96d; border-radius:12px; box-shadow:0 0 0 4px #f2c96d55; animation:coachPulse 1.2s ease-in-out infinite; transition:all .2s; }
-  @keyframes coachPulse { 50% { box-shadow:0 0 0 9px #f2c96d22; } }
+  #coach .arw { position:fixed; overflow:visible; animation:coachBob 1s ease-in-out infinite; }
+  @keyframes coachBob { 50% { translate:0 -5px; } }
   #coach .bub { position:fixed; left:16px; right:16px; background:#fff; color:#222; border:2px solid var(--red); border-radius:12px; padding:12px 14px; box-shadow:0 4px 16px #0004; pointer-events:auto; font-size:.95rem; line-height:1.4; transition:top .2s; }
   #coach .bub b { color:var(--red); display:block; margin-bottom:3px; }
   #coach .bub menu { display:flex; justify-content:flex-end; gap:8px; margin:8px 0 0; padding:0; }
@@ -2405,7 +2407,7 @@ $('#picdlg').addEventListener('click', () => $('#picdlg').close());
 
 /* What changed in each version (⚙ Settings → What's new) */
 const CHANGES = [
-  ['1.0.43', ['With fics open as tabs, the medals at the bottom of ☰ are no longer hidden behind them', 'The Vault mode switch moves smoothly: locked on the left, it opens to the right', 'The switch shows the app\'s own safe when it\'s locked', 'After your first move to the vault, a short walkthrough of Vault mode on the real screen']],
+  ['1.0.43', ['With fics open as tabs, the medals at the bottom of ☰ are no longer hidden behind them', 'The Vault mode switch moves smoothly: locked on the left, it opens to the right', 'The switch shows the app\'s own safe when it\'s locked', 'After your first move to the vault, a short walkthrough of Vault mode on the real screen', 'Fics from your vault have a small safe at the bottom of their card']],
   ['1.0.42', ['Your vault: hold a fic\'s card and choose Move to vault to hide it behind a 4-digit code or a pattern', 'Tap the safe at the top to open your vault', 'Vault mode in ☰: turn it off with your code to see vault fics with the rest, until you close the app', 'Sorting or filtering takes you back to the top of the list']],
   ['1.0.41', ['Medals open as a card in the middle of the screen, 3 in a row', 'Softer dark mode: darker red bars (the phone\'s bars too), off-white text, dimmer medals and squares', 'Highlights in dark mode look like the Settings preview', 'The moon and ⚙ are the same size, on one line']],
   ['1.0.40', ['A Christmas medal: claim it in Medals from 25 to 31 December', 'Updating a fic keeps your tags, notes and highlights', 'Tags you deleted stay deleted when you update a fic', 'Tags that are new after an update are yellow for a day', 'Changed your mind before deleting? Tap ✕ on a tag in the list to keep it']],
@@ -2616,7 +2618,7 @@ function blurb(m, extra = '') {
       m.kind !== 'book' && ['Kudos', stat(m, 'Kudos')?.toLocaleString('en') ?? '–'], ['Chapters', esc(m.chapters)],
       ...STATS.filter(k => k !== 'Kudos' && stat(m, k) != null).map(k => [k, stat(m, k).toLocaleString('en')]),
       m.rating && ['My Rating', m.rating + '/10'], ['Read', m.last == null ? 'Not yet' : 'Ch. ' + (m.last + 1)]]
-      .filter(Boolean).map(([l, v]) => `<div><dt>${l}:</dt><dd>${v}</dd></div>`).join('')}</dl>${mine(m)}${extra}
+      .filter(Boolean).map(([l, v]) => `<div><dt>${l}:</dt><dd>${v}</dd></div>`).join('')}</dl>${mine(m)}${extra}${m.vault ? `<span class="vbadge" title="In your vault">${SAFE}</span>` : ''}
   </li>`;
 }
 
@@ -2909,8 +2911,8 @@ async function vDone() {
 /* After the first move to the vault: a live walkthrough on the real screen (☰, then the Vault mode switch) */
 function vaultCoach() {
   document.getElementById('coach')?.remove();
-  const c = document.createElement('div'); c.id = 'coach'; c.innerHTML = '<div class="ring"></div><div class="bub"></div>'; document.body.append(c);
-  const ring = c.querySelector('.ring'), bub = c.querySelector('.bub');
+  const c = document.createElement('div'); c.id = 'coach'; c.innerHTML = '<svg class="arw"></svg><div class="bub"></div>'; document.body.append(c);
+  const arw = c.querySelector('.arw'), bub = c.querySelector('.bub');
   const STEPS = [
     { el: () => $('#menu'), t: 'Your vault fics are hidden', p: 'To see them with the rest of your fics, open ☰', done: () => $('#drawer')?.classList.contains('open') },
     { el: () => $('.vsw'), t: 'Vault mode', p: 'Tap the switch and enter your code. Your vault fics show with the rest until you close the app.', under: () => $('.vrow'), done: () => vaultShow },
@@ -2920,10 +2922,15 @@ function vaultCoach() {
   const draw = () => {
     const s = STEPS[k], el = s.el(); if (!el) return;
     const r = el.getBoundingClientRect();
-    Object.assign(ring.style, { left: r.left - 6 + 'px', top: r.top - 6 + 'px', width: r.width + 12 + 'px', height: r.height + 12 + 'px' });
     if (bub.dataset.k != k) { bub.dataset.k = k; bub.innerHTML = `<b>${s.t}</b>${s.p}<menu>${s.ok ? '<button class="primary" data-c="end">Got it</button>' : '<button class="link" data-c="end">Skip</button>'}</menu>`; }
     const u = (s.under?.() || el).getBoundingClientRect();
-    bub.style.top = u.bottom + 10 + bub.offsetHeight > innerHeight ? r.top - 14 - bub.offsetHeight + 'px' : u.bottom + 10 + 'px';
+    const below = u.bottom + 50 + bub.offsetHeight <= innerHeight, top = below ? u.bottom + 46 : r.top - 46 - bub.offsetHeight;
+    bub.style.top = top + 'px';
+    // a gold arrow from the bubble to what to tap
+    const x = r.left + r.width / 2, y1 = below ? r.bottom + 4 : r.top - 4, y2 = below ? top - 2 : top + bub.offsetHeight + 2, h = Math.abs(y2 - y1), d = below ? 1 : -1;
+    Object.assign(arw.style, { left: x - 20 + 'px', top: Math.min(y1, y2) + 'px' }); arw.setAttribute('width', 40); arw.setAttribute('height', h);
+    const a = below ? 0 : h, b = below ? h : 0;
+    arw.innerHTML = `<path d="M20 ${b} C20 ${b - d * h * .4} 12 ${a + d * h * .45} 20 ${a + d * 3}" fill="none" stroke="#f2c96d" stroke-width="4" stroke-linecap="round"/><path d="M9 ${a + d * 15} L20 ${a + d * 2} L31 ${a + d * 15}" fill="none" stroke="#f2c96d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
   };
   bub.onclick = e => { if (e.target.dataset.c === 'end') end(); };
   const tick = setInterval(() => { const s = STEPS[k]; if (s.done?.()) { k++; } if (!document.body.contains(c)) return clearInterval(tick); draw(); }, 250);
